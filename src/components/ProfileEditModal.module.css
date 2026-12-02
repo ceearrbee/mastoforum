@@ -1,0 +1,56 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pickerControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.fileName {
+  font-size: 0.75rem;
+  color: var(--cds-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.headerPreview {
+  display: block;
+  width: 8rem;
+  height: 2.5rem;
+  object-fit: cover;
+  border-radius: 4px;
+  background-color: var(--cds-layer-accent);
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--cds-text-secondary);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.5rem;
+}

@@ -1,0 +1,146 @@
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.post-content p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.post-content p:last-child {
+  margin-bottom: 0;
+}
+
+.post-content a {
+  color: var(--cds-link);
+  text-decoration: none;
+}
+
+.post-content a:hover {
+  text-decoration: underline;
+}
+
+/*
+ * Tabletop blocks. The post body is plain text either way — these classes are
+ * added on render (see utils/ttrpg/render.ts) only when the reader has the
+ * tabletop tools switched on, so nothing here affects an ordinary post.
+ */
+.post-content .tt-dice {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 999px;
+  background-color: var(--cds-layer-accent);
+  font-family: var(--cds-code-01-font-family, monospace);
+  font-size: 0.875em;
+}
+
+.post-content .tt-speech {
+  display: inline-block;
+  padding-left: 0.625rem;
+  border-left: 3px solid var(--cds-border-interactive);
+}
+
+.post-content .tt-speaker {
+  font-weight: 600;
+  color: var(--cds-text-primary);
+}
+
+.post-content .tt-ooc {
+  color: var(--cds-text-secondary);
+  font-size: 0.9375em;
+  font-style: italic;
+}
+
+.post-content .tt-whisper {
+  color: var(--cds-support-info, #0f62fe);
+  background-color: var(--cds-highlight, rgba(15, 98, 254, 0.08));
+  padding: 0.0625rem 0.375rem;
+  border-radius: 4px;
+  font-size: 0.9375em;
+  font-style: italic;
+}
+
+.post-content .tt-sheet {
+  display: block;
+  margin: 0.5rem 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--cds-border-subtle);
+  border-left: 3px solid var(--cds-border-interactive);
+  background-color: var(--cds-layer-accent);
+  font-family: var(--cds-code-01-font-family, monospace);
+  font-size: 0.875em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Dark mode fixes for SimpleMDE. Keyed on Carbon's dark theme classes (applied by
+   <Theme> in App.tsx from the in-app setting) rather than prefers-color-scheme,
+   and the extra class also outranks the lazily loaded EasyMDE stylesheet. */
+:is(.cds--g90, .cds--g100) .editor-toolbar {
+  background: var(--cds-layer);
+  border-color: var(--cds-border-strong);
+}
+:is(.cds--g90, .cds--g100) .editor-toolbar > button {
+  color: var(--cds-icon) !important;
+}
+:is(.cds--g90, .cds--g100) .editor-toolbar > button:hover {
+  background: var(--cds-border-subtle);
+}
+:is(.cds--g90, .cds--g100) .CodeMirror {
+  background: var(--cds-field);
+  color: var(--cds-text-primary);
+  border-color: var(--cds-border-strong);
+}
+:is(.cds--g90, .cds--g100) .editor-preview {
+  background: var(--cds-field);
+  color: var(--cds-text-primary);
+}
+
+/* Reading-width: wide setting lets the main column use more of the viewport.
+   The main column's inner wrapper is `main > div`; narrow keeps the module
+   default (~780px), wide expands it toward the full viewport. */
+.app-root.width-wide main > div {
+  max-width: min(1400px, 100%);
+}
+
+/* Compact density tightens the post card vertical rhythm and list spacing. */
+.density-compact article {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.app-root.density-compact main {
+  font-size: 0.9375rem;
+}
+
+/* ── High-contrast mode (theme = hc-light / hc-dark) ───────────────────────
+   Carbon's white/g100 tokens already give the strongest light/dark palettes;
+   here we firm up borders and focus rings so structure stays legible. */
+.app-root.hc {
+  --cds-border-subtle: var(--cds-border-strong);
+}
+.app-root.hc *:focus-visible {
+  outline: 3px solid var(--cds-focus) !important;
+  outline-offset: 2px;
+}
+.app-root.hc a {
+  text-decoration: underline;
+}

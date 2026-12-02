@@ -1,0 +1,271 @@
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  background-color: var(--cds-layer);
+  color: inherit;
+}
+
+.row:hover {
+  border-color: var(--cds-border-strong);
+  background-color: var(--cds-layer-hover);
+}
+
+/* The title link drives the whole card: its ::after overlay spans the row, so
+   clicking anywhere navigates, while the accessible link text stays just the title. */
+.titleLink {
+  text-decoration: none;
+  color: var(--cds-link-primary);
+}
+
+.titleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+}
+
+.row:focus-within {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
+}
+
+.body {
+  min-width: 0;
+}
+
+.boostedBy {
+  margin: 0 0 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--cds-text-secondary);
+}
+
+.title {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cds-link-primary);
+  overflow-wrap: anywhere;
+}
+
+.byline {
+  font-size: 0.75rem;
+  color: var(--cds-text-secondary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+
+/* Sits above the title link's overlay so the toggle stays clickable. */
+.collapseToggle {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 32px hit area; the 20px glyph box keeps the byline compact. */
+  width: 2rem;
+  height: 2rem;
+  margin: -0.375rem 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  color: var(--cds-text-secondary);
+}
+
+.collapseToggle:hover {
+  background-color: var(--cds-layer-selected-hover, var(--cds-layer-hover));
+  color: var(--cds-text-primary);
+}
+
+.collapseToggle:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 1px;
+}
+
+.tags {
+  /* Sit above the title link's overlay so tag chips stay independently clickable. */
+  position: relative;
+  z-index: 1;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.replies {
+  align-self: center;
+  text-align: right;
+  min-width: 3.5rem;
+}
+
+.repliesCount {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--cds-text-primary);
+  line-height: 1;
+}
+
+.repliesLabel {
+  font-size: 0.6875rem;
+  color: var(--cds-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.newTopic {
+  margin: 0 0 0.25rem;
+}
+
+.replies .newBadge {
+  margin: 0.25rem 0 0;
+}
+
+/* Lifted above the title link's overlay so its tooltip shows on hover. */
+.lastActivity {
+  position: relative;
+  z-index: 1;
+  max-width: 9rem;
+  margin: 0.375rem 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: var(--cds-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .replies {
+    grid-column: 2 / 3;
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+  .repliesCount {
+    font-size: 0.875rem;
+  }
+  .lastActivity {
+    margin: 0;
+    max-width: none;
+  }
+}
+
+/* The card-wide ::after overlay sits above the body, so lift the expanded
+   content container back over it or its links become unclickable. */
+.expandedContent {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.expandedBody {
+  font-size: 0.875rem;
+  color: var(--cds-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.media {
+  min-width: 0;
+}
+
+.bodyWrap {
+  min-width: 0;
+}
+
+.bodyClamped {
+  position: relative;
+  max-height: 11rem;
+  overflow: hidden;
+}
+
+.bodyOverflowing::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--cds-layer));
+}
+
+.row:hover .bodyOverflowing::after {
+  background: linear-gradient(to bottom, transparent, var(--cds-layer-hover));
+}
+
+.showMoreButton {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  margin-left: -0.5rem;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--cds-link-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.showMoreButton:hover {
+  background-color: var(--cds-layer-selected-hover, var(--cds-layer-hover));
+  text-decoration: underline;
+}
+
+.showMoreButton:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 1px;
+}
+
+.mediaRevealButton {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  background-color: var(--cds-field);
+  color: var(--cds-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mediaRevealButton:hover {
+  border-color: var(--cds-border-strong);
+  background-color: var(--cds-layer-selected-hover, var(--cds-layer-hover));
+  color: var(--cds-text-primary);
+}
+
+.mediaRevealButton:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 1px;
+}
+
+.bodyActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

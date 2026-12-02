@@ -1,0 +1,54 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+}
+
+.crumb {
+  margin: 0;
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.posts {
+  /* Query container for PostCard's stacked-layout breakpoint. */
+  container-type: inline-size;
+  background-color: var(--cds-layer);
+  border: 1px solid var(--cds-border-subtle);
+  border-radius: 4px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* In a windowed list each post (or branch) sits in its own wrapper, so the
+   cards are no longer siblings and their own divider rule can't apply. */
+.posts [data-virtual-item] {
+  border-bottom: 1px solid var(--cds-border-subtle);
+}
+
+.posts [data-virtual-item][data-last] {
+  border-bottom: none;
+}
+
+.muted {
+  color: var(--cds-support-error);
+}
+
+.signedOut {
+  padding: 2rem;
+  text-align: center;
+}
