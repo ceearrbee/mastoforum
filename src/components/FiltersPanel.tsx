@@ -7,9 +7,12 @@ import {
   Select,
   SelectItem,
   TextInput,
+  Toggletip,
+  ToggletipButton,
+  ToggletipContent,
   Toggle,
 } from '@carbon/react';
-import { Add, TrashCan } from '@carbon/icons-react';
+import { Add, Information, TrashCan } from '@carbon/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { mastodon } from 'masto';
 import { useAuth } from '../context/AuthContext';
@@ -145,6 +148,20 @@ export default function FiltersPanel() {
 
   return (
     <div className={styles.panel}>
+      <div className={styles.tipRow}>
+        <Toggletip align="bottom-right">
+          <ToggletipButton label="About filters">
+            <Information />
+          </ToggletipButton>
+          <ToggletipContent>
+            <p>
+              A filter matches posts containing the keyword in the contexts you pick, then either
+              warns behind a notice or hides them completely. Whole-word matching avoids hits
+              inside longer words.
+            </p>
+          </ToggletipContent>
+        </Toggletip>
+      </div>
       {error && (
         <InlineNotification
           kind="error"

@@ -51,7 +51,7 @@ export default function Scheduled() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Scheduled posts</PageHeading>
+        <PageHeading>Scheduled posts</PageHeading>
         <p className={styles.empty}>Sign in to see your scheduled posts.</p>
       </div>
     );
@@ -59,7 +59,7 @@ export default function Scheduled() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Scheduled posts</PageHeading>
+      <PageHeading>Scheduled posts</PageHeading>
 
       <PaginatedList
         items={items}

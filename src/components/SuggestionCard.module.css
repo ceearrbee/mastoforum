@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   padding: 0.875rem;
   border: 1px solid var(--cds-border-subtle);
   border-radius: 6px;
@@ -24,7 +24,7 @@
   color: var(--cds-text-primary);
   min-width: 0;
   /* Clear the 32px dismiss button pinned in the top-right corner. */
-  padding-right: 2.5rem;
+  padding-right: var(--cds-spacing-08);
 }
 
 .names {
@@ -36,9 +36,6 @@
 
 .name {
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .head:hover .name {
@@ -48,9 +45,6 @@
 .acct {
   font-size: 0.8125rem;
   color: var(--cds-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .bio {

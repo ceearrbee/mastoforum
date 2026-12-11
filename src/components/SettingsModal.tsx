@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { type RefObject, useMemo } from 'react';
 import {
   Button,
   InlineNotification,
-  Modal,
+  RadioButtonGroup,
+  RadioTile,
   Select,
   SelectItem,
   Tab,
@@ -13,6 +14,9 @@ import {
   TextArea,
   Toggle,
 } from '@carbon/react';
+// Not exported from the package index.
+import { SidePanel } from '@carbon/react/es/components/SidePanel/SidePanel';
+import { useSidePanelClose } from '../utils/sidePanelStack';
 import { useSettings } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
 import { sanitizeCustomCss } from '../utils/customCss';
@@ -29,9 +33,27 @@ import type {
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
+  /** Element to hand focus back to when the panel closes. */
+  launcherRef?: RefObject<HTMLElement | null>;
 }
 
-export default function SettingsModal({ open, onClose }: SettingsModalProps) {
+// Each swatch previews the theme's background; 'auto' splits light and dark
+// to follow the OS.
+const themeTiles: { value: ThemeType; label: string; swatch: string }[] = [
+  {
+    value: 'auto',
+    label: 'System default',
+    swatch: 'linear-gradient(90deg, #ffffff 50%, #262626 50%)',
+  },
+  { value: 'light', label: 'Light', swatch: '#ffffff' },
+  { value: 'dark', label: 'Dark', swatch: '#262626' },
+  { value: 'hc-light', label: 'High contrast (light)', swatch: '#ffffff' },
+  { value: 'hc-dark', label: 'High contrast (dark)', swatch: '#161616' },
+];
+
+export default function SettingsModal({ open, onClose, launcherRef }: SettingsModalProps) {
+  const handleRequestClose = useSidePanelClose(open, onClose);
+
   const { settings, updateSettings } = useSettings();
   const { credentials } = useAuth();
 
@@ -40,15 +62,8 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
     [settings.customCss],
   );
 
-  return (
-    <Modal
-      open={open}
-      onRequestClose={onClose}
-      modalHeading="Preferences"
-      primaryButtonText="Done"
-      onRequestSubmit={onClose}
-    >
-      <Tabs>
+  const tabs = (
+    <Tabs>
         <TabList aria-label="Settings sections">
           <Tab>General</Tab>
           {credentials && <Tab>Filters</Tab>}
@@ -56,18 +71,36 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
         <TabPanels>
           <TabPanel>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', paddingTop: '1rem' }}>
-        <Select
-          id="theme-select"
-          labelText="Theme"
-          value={settings.theme}
-          onChange={(e) => updateSettings({ theme: e.target.value as ThemeType })}
-        >
-          <SelectItem value="auto" text="System default" />
-          <SelectItem value="light" text="Light" />
-          <SelectItem value="dark" text="Dark" />
-          <SelectItem value="hc-light" text="High contrast (light)" />
-          <SelectItem value="hc-dark" text="High contrast (dark)" />
-        </Select>
+        {/* RadioButtonGroup auto-wires only RadioButton children, so each RadioTile
+            gets checked and onChange explicitly. The shared `name` makes one native radio group. */}
+        <RadioButtonGroup name="theme" legendText="Theme" orientation="vertical">
+          {themeTiles.map(({ value, label, swatch }) => (
+            <RadioTile
+              key={value}
+              id={`theme-tile-${value}`}
+              value={value}
+              name="theme"
+              checked={settings.theme === value}
+              onChange={(v) => updateSettings({ theme: v as ThemeType })}
+            >
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span
+                  aria-hidden
+                  style={{
+                    display: 'inline-block',
+                    width: '1.5rem',
+                    height: '1.5rem',
+                    background: swatch,
+                    border: '1px solid var(--cds-border-strong, #8d8d8d)',
+                    borderRadius: '2px',
+                    flexShrink: 0,
+                  }}
+                />
+                <span>{label}</span>
+              </span>
+            </RadioTile>
+          ))}
+        </RadioButtonGroup>
 
         <Select
           id="density-select"
@@ -211,7 +244,23 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
             </TabPanel>
           )}
         </TabPanels>
-      </Tabs>
-    </Modal>
+    </Tabs>
+  );
+
+  return (
+    <SidePanel
+      open={open}
+      onRequestClose={handleRequestClose}
+      title="Preferences"
+      placement="right"
+      size="md"
+      animateTitle={false}
+      // Carbon's prop type has a non-null current (pre-React-19 RefObject); ours allows null.
+      launcherButtonRef={launcherRef as RefObject<HTMLElement>}
+      selectorPrimaryFocus='.cds--side-panel__actions-container .cds--btn--primary:not([disabled])'
+      actions={[{ kind: 'primary', label: 'Done', onClick: onClose }]}
+    >
+      {tabs}
+    </SidePanel>
   );
 }

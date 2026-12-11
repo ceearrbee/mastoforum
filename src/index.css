@@ -22,7 +22,7 @@ body {
 
 .post-content p {
   margin-top: 0;
-  margin-bottom: 1rem;
+  margin-bottom: var(--cds-spacing-05);
 }
 
 .post-content p:last-child {
@@ -39,13 +39,13 @@ body {
 }
 
 /*
- * Tabletop blocks. The post body is plain text either way — these classes are
+ * Tabletop blocks. The post body is plain text either way; these classes are
  * added on render (see utils/ttrpg/render.ts) only when the reader has the
  * tabletop tools switched on, so nothing here affects an ordinary post.
  */
 .post-content .tt-dice {
   display: inline-block;
-  padding: 0.125rem 0.5rem;
+  padding: var(--cds-spacing-01) var(--cds-spacing-03);
   border: 1px solid var(--cds-border-subtle);
   border-radius: 999px;
   background-color: var(--cds-layer-accent);
@@ -81,8 +81,8 @@ body {
 
 .post-content .tt-sheet {
   display: block;
-  margin: 0.5rem 0;
-  padding: 0.625rem 0.75rem;
+  margin: var(--cds-spacing-03) 0;
+  padding: 0.625rem var(--cds-spacing-04);
   border: 1px solid var(--cds-border-subtle);
   border-left: 3px solid var(--cds-border-interactive);
   background-color: var(--cds-layer-accent);
@@ -124,8 +124,8 @@ body {
 
 /* Compact density tightens the post card vertical rhythm and list spacing. */
 .density-compact article {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+  padding-top: var(--cds-spacing-03);
+  padding-bottom: var(--cds-spacing-03);
 }
 .app-root.density-compact main {
   font-size: 0.9375rem;

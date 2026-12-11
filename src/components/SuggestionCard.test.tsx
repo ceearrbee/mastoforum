@@ -52,6 +52,12 @@ describe('SuggestionCard', () => {
     expect(bio.textContent).not.toContain('<');
   });
 
+  it('exposes the full name and handle as hover titles', () => {
+    renderCard();
+    expect(screen.getByTitle('Ada Lovelace')).toHaveTextContent('Ada Lovelace');
+    expect(screen.getByTitle('@ada@social')).toHaveTextContent('@ada@social');
+  });
+
   it('renders a Follow button via the account action menu', () => {
     renderCard();
     expect(screen.getByRole('button', { name: 'Follow' })).toBeInTheDocument();

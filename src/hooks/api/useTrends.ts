@@ -22,7 +22,7 @@ export function useTrendingTags(limit = 8, enabled = true) {
 }
 
 /**
- * Instance discovery trends — tags, posts and links — as three independent
+ * Instance discovery trends (tags, posts and links) as three independent
  * queries so a consumer can show whichever the instance exposes and surface a
  * partial error without losing the rest. Shared so the home panel (and any
  * future discovery surface) reuses one cache entry per trend kind. `parts`

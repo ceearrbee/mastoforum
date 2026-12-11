@@ -80,12 +80,12 @@ interface ScopeResult {
 }
 
 function scopeRule(rule: CSSRule): ScopeResult {
-  // CSSImportRule — disallow entirely.
+  // CSSImportRule: disallow entirely.
   if (rule.type === CSSRule.IMPORT_RULE) {
     return { text: '', blockedImport: true, strippedRemote: false };
   }
 
-  // CSSStyleRule — scope the selector, sanitize the declarations.
+  // CSSStyleRule: scope the selector, sanitize the declarations.
   if (rule.type === CSSRule.STYLE_RULE) {
     const styleRule = rule as CSSStyleRule;
     const { text, stripped } = stripRemoteUrls(styleRule.style.cssText);

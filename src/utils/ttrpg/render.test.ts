@@ -121,7 +121,7 @@ describe('sanitizeStatusHtml with enhanceTabletop', () => {
     expect(html).toContain('<span class="tt-dice">');
   });
 
-  it('leaves an escaped payload escaped — it is text, not markup', () => {
+  it('leaves an escaped payload escaped because it is text, not markup', () => {
     const escaped = '<p>▣ Grond<br />&lt;img src=x onerror=alert(1)&gt;</p>';
     const html = sanitizeStatusHtml(escaped, [], { enhanceTabletop: true });
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');

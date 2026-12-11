@@ -2,7 +2,7 @@
  * Builders for the plain-text tabletop conventions, plus the post-time
  * resolution of `/roll` commands.
  *
- * Everything here emits text that reads correctly in any Mastodon client —
+ * Everything here emits text that reads correctly in any Mastodon client:
  * there is no private markup. MastoForum recognises the same conventions on
  * render (see `./render.ts`) and styles them, but the meaning survives without.
  */
@@ -13,7 +13,7 @@ export type Ability = (typeof ABILITIES)[number];
 
 export interface CharacterSheet {
   name: string;
-  /** Free text: ancestry, class, level — "Half-Orc Barbarian 3". */
+  /** Free text: ancestry, class, level, e.g. "Half-Orc Barbarian 3". */
   descriptor: string;
   hp: string;
   ac: string;
@@ -113,7 +113,7 @@ export function resolveRollCommands(content: string, rng?: Rng): string {
 }
 
 /**
- * The longest body the pending `/roll` commands could resolve to — every die
+ * The longest body the pending `/roll` commands could resolve to: every die
  * showing its maximum face. The character counter uses this so the budget is
  * honest without rerolling on every keystroke.
  */

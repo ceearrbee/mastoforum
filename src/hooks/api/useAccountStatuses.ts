@@ -6,7 +6,7 @@ import { qk } from './queryKeys';
 
 const PAGE_SIZE = 20;
 
-/** An account's top-level posts (no replies/reblogs), paginated — for Profile. */
+/** An account's top-level posts (no replies/reblogs), paginated, for Profile. */
 export function useAccountStatuses(accountId: string | undefined) {
   const { client } = useAuth();
   return useCursorList<mastodon.v1.Status>({

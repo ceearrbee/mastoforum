@@ -1,6 +1,7 @@
+import { useMemo, type ComponentType } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button, InlineNotification, Loading } from '@carbon/react';
+import { Button, InlineNotification, Loading, PageHeader, PageHeaderContent } from '@carbon/react';
 import { CheckmarkFilled } from '@carbon/icons-react';
 import type { mastodon } from 'masto';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +24,13 @@ import { useCurrentUser } from '../utils/queries';
 import { qk } from '../hooks/api/queryKeys';
 import styles from './Profile.module.css';
 
+/** A stable `renderIcon` component; an inline arrow would remount the avatar every render. */
+function avatarIconFor(account: mastodon.v1.Account): ComponentType {
+  return function ProfileAvatar() {
+    return <AvatarChip account={account} size="lg" />;
+  };
+}
+
 export default function Profile() {
   const { acct: rawAcct } = useParams<{ acct: string }>();
   // Profile URLs are `/@handle`; the route captures the whole segment, so a
@@ -41,7 +49,7 @@ export default function Profile() {
         return await requireClient(client).v1.accounts.lookup({ acct });
       } catch (err) {
         // `accounts.lookup` is local-only. For a federated handle the home
-        // server may simply not know the account yet — fall through to a
+        // server may simply not know the account yet, so fall through to a
         // resolving search, which triggers a WebFinger fetch.
         if (isWebfingerHandle(acct)) {
           const results = await requireClient(client).v2.search.list({
@@ -101,6 +109,8 @@ export default function Profile() {
     staleTime: 5 * 60_000,
   });
 
+  const avatarIcon = useMemo(() => (account ? avatarIconFor(account) : undefined), [account]);
+
   // A single-segment path without a leading `@` is not a profile URL.
   if (!isProfilePath) return <NotFound />;
 
@@ -146,12 +156,20 @@ export default function Profile() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <AvatarChip account={account} size="lg" />
-        <div className={styles.names}>
-          <h1 className={styles.displayName}>
-            <EmojiText text={displayNameOf(account)} emojis={account.emojis} />
-          </h1>
+      <PageHeader>
+        <PageHeaderContent
+          title={<EmojiText text={displayNameOf(account)} emojis={account.emojis} />}
+          renderIcon={avatarIcon}
+          pageActions={
+            isOwn ? (
+              <Button kind="tertiary" size="md" onClick={() => setEditing(true)}>
+                Edit profile
+              </Button>
+            ) : (
+              <AccountActionMenu account={account} />
+            )
+          }
+        >
           <span className={styles.handle}>{handle}</span>
           <div className={styles.badges}>
             {account.bot && <span className={styles.badge}>Bot</span>}
@@ -166,28 +184,19 @@ export default function Profile() {
               </span>
             )}
           </div>
-        </div>
-        <div className={styles.actions}>
-          {isOwn ? (
-            <Button kind="tertiary" size="md" onClick={() => setEditing(true)}>
-              Edit profile
-            </Button>
-          ) : (
-            <AccountActionMenu account={account} />
-          )}
-        </div>
-        <div className={styles.stats}>
-          <span>
-            <strong>{account.statusesCount}</strong> Posts
-          </span>
-          <span>
-            <strong>{account.followersCount}</strong> Followers
-          </span>
-          <span>
-            <strong>{account.followingCount}</strong> Following
-          </span>
-        </div>
-      </header>
+          <div className={styles.stats}>
+            <span>
+              <strong>{account.statusesCount}</strong> Posts
+            </span>
+            <span>
+              <strong>{account.followersCount}</strong> Followers
+            </span>
+            <span>
+              <strong>{account.followingCount}</strong> Following
+            </span>
+          </div>
+        </PageHeaderContent>
+      </PageHeader>
 
       {editing && currentUser && (
         <ProfileEditModal account={currentUser} onClose={() => setEditing(false)} />

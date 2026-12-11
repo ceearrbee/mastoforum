@@ -41,7 +41,7 @@ export function isRateLimited(err: unknown): boolean {
   return e?.statusCode === 429 || e?.status === 429;
 }
 
-/** A 422 — the instance rejected the request as unprocessable. */
+/** A 422: the instance rejected the request as unprocessable. */
 export function isUnprocessable(err: unknown): boolean {
   const e = err as ErrorLike;
   return e?.statusCode === 422 || e?.status === 422;

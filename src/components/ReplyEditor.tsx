@@ -396,7 +396,7 @@ export default function ReplyEditor(props: Props) {
                     invalid={altMissing.includes(a.id)}
                     invalidText="Alt text is required before posting."
                     warn={!a.description.trim()}
-                    warnText="No alt text yet — screen-reader users won't know what this shows."
+                    warnText="No alt text yet. Screen-reader users won't know what this shows."
                   />
                 )}
               </li>

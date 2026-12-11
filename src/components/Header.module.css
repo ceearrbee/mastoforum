@@ -5,9 +5,9 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 1rem;
+  gap: var(--cds-spacing-05);
   height: 56px;
-  padding: 0 1rem;
+  padding: 0 var(--cds-spacing-05);
   background-color: var(--cds-layer);
   border-bottom: 1px solid var(--cds-border-subtle);
 }
@@ -32,7 +32,7 @@
 .right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .identity {
@@ -101,25 +101,16 @@
   outline: 2px solid var(--cds-focus);
 }
 
+/* Position Carbon's BadgeIndicator over the icon; all visuals come from
+   the cds--badge-indicator rules in @carbon/styles. */
 .badge {
   position: absolute;
   top: 4px;
   right: 4px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 8px;
-  background-color: var(--cds-support-error);
-  color: var(--cds-text-on-color);
-  font-size: 0.625rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .addHint {
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--cds-spacing-05) 0;
   font-size: 0.875rem;
   color: var(--cds-text-secondary);
 }
@@ -139,7 +130,7 @@
 .leadGroup {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .menuButton {
@@ -168,4 +159,10 @@
 
 .newTopic {
   white-space: nowrap;
+}
+
+/* The right group inside Carbon's HeaderGlobalBar, which is already a flex row. */
+.rightInCarbonHeader {
+  flex: 1;
+  justify-content: flex-end;
 }

@@ -51,7 +51,7 @@ export interface VisibleOrderedPost extends OrderedPost {
  * Drop the descendants of every collapsed post from an ordered (tree) thread.
  *
  * `ordered` is a depth-first walk, so a post's subtree is exactly the run of
- * following entries deeper than it — no parent map needed. The hidden count is
+ * following entries deeper than it, with no parent map needed. The hidden count is
  * reported on the collapsed post so the UI can say what it is folding away.
  */
 export function collapseSubtrees(
@@ -116,7 +116,7 @@ export interface FlatPost {
  * Build a flat chronological view of the thread.
  *
  * A reply gets a `quoteOf` reference whenever its `inReplyToId` is not the
- * immediately preceding rendered post — so readers see the context for
+ * immediately preceding rendered post, so readers see the context for
  * out-of-order replies without losing the linear flow.
  */
 export function buildFlat(

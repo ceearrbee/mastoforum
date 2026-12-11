@@ -21,7 +21,7 @@ export default function AuthCallback() {
     if (!code) return;
     // Guard against a hung instance leaving the spinner up forever.
     const timeout = setTimeout(
-      () => setError('Sign-in timed out. Your instance may be slow or unreachable — try again.'),
+      () => setError('Sign-in timed out. Your instance may be slow or unreachable. Try again.'),
       30_000,
     );
     handleMastodonCallback(code, state)

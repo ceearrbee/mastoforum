@@ -11,7 +11,7 @@ const credentials = { url: 'https://home.example', token: 't' };
  * Mirror masto's action proxy: an action like `favourite` is callable, but
  * accessing `call`/`apply`/`bind` on it yields `undefined` (masto's proxy lists
  * them as SPECIAL_PROPERTIES). A plain `vi.fn()` has a real `.call`, so it would
- * hide the very bug this test guards against — hence the hand-rolled proxy.
+ * hide the very bug this test guards against, hence the hand-rolled proxy.
  */
 const PROXY_SPECIAL = new Set(['then', 'catch', 'finally', 'call', 'apply', 'bind']);
 function mastoAction(impl: () => Promise<unknown>) {

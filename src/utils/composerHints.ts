@@ -13,9 +13,9 @@ export interface CursorToken {
   type: HintType;
   /** The text typed after the sigil, e.g. `ada` for `@ada`. */
   query: string;
-  /** Column of the sigil (`@`/`#`/`:`) — the start of the replacement range. */
+  /** Column of the sigil (`@`/`#`/`:`), the start of the replacement range. */
   start: number;
-  /** Column of the cursor — the end of the replacement range. */
+  /** Column of the cursor, the end of the replacement range. */
   end: number;
 }
 

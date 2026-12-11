@@ -18,7 +18,7 @@ export default function BoardSearch({ id }: { id: string }) {
           name="tag"
           labelText="Find a tag"
           hideLabel
-          placeholder="Find a tag — e.g. fediverse, books, photography"
+          placeholder="Find a tag, e.g. fediverse, books, photography"
           size="lg"
           required
         />

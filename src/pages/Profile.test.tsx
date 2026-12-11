@@ -130,3 +130,39 @@ describe('Profile', () => {
     });
   });
 });
+
+describe('Profile header', () => {
+  const self = {
+    id: 'acc1',
+    displayName: 'Ada Lovelace',
+    avatar: '',
+    header: '',
+    note: '',
+    locked: true,
+    bot: true,
+    emojis: [],
+    source: { note: 'About me', fields: [] },
+  };
+
+  it('keeps exactly one h1 naming the account, with its actions', () => {
+    const { container } = renderProfile(account(), '/@ada@social', self);
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1, name: 'Ada Lovelace' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
+  });
+
+  it('keeps the avatar mounted when the page re-renders', () => {
+    const { container } = renderProfile(
+      account({ avatar: 'https://home.example/ada.png' }),
+      '/@ada@social',
+      self,
+    );
+    const icon = container.querySelector('.cds--page-header__content__icon') as HTMLElement;
+    fireEvent.error(icon.querySelector('img') as HTMLImageElement);
+    expect(icon.querySelector('img')).toBeNull();
+
+    // Opening the editor changes the search params and re-renders Profile.
+    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    expect(icon.querySelector('img')).toBeNull();
+  });
+});

@@ -124,7 +124,7 @@ export default function Home() {
   return (
     <AsideLayout aside={aside} label="Discover">
       <div className={styles.page}>
-        <PageHeading className={styles.pageTitle}>Home</PageHeading>
+        <PageHeading>Home</PageHeading>
         <AnnouncementsBanner />
 
         <BoardSearch id="home-search-tag" />
@@ -133,7 +133,7 @@ export default function Home() {
           <section className={styles.onboard} aria-label="Getting started">
             <h2 className={styles.onboardTitle}>Welcome to {APP_CONFIG.appName}</h2>
             <p className={styles.onboardLead}>
-              Every hashtag is a <strong>board</strong> — posts become topics, and replies become
+              Every hashtag is a <strong>board</strong>: posts become topics, and replies become
               threads you can read top-to-bottom. Search a tag above, or jump into a popular board:
             </p>
             <div className={styles.onboardTags}>

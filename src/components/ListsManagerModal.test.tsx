@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { mastodon } from 'masto';
 import ListsManagerModal from './ListsManagerModal';
+import { expectModalFooterActions } from '../test/modalActions';
 
 const api = vi.hoisted(() => ({
   update: vi.fn(),
@@ -103,5 +104,12 @@ describe('ListsManagerModal cache and route sync', () => {
     // The lists refresh runs after the navigate decision in onSuccess.
     await waitFor(() => expect(invalidatedKeys(invalidate)).toContain('["lists"]'));
     expect(screen.getByTestId('path')).toHaveTextContent('/list/OTHER');
+  });
+});
+
+describe('ListsManagerModal footer contract', () => {
+  it('focuses the Done action on open', async () => {
+    setup('/');
+    await expectModalFooterActions({ primary: 'Done' });
   });
 });

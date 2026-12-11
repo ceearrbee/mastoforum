@@ -240,7 +240,7 @@ describe('migrateLegacyAccount', () => {
     expect(getMastodonCredentials()).toEqual({ url: 'https://example.social', token: 'tok' });
   });
 
-  it('is idempotent — running twice keeps a single entry', () => {
+  it('is idempotent: running twice keeps a single entry', () => {
     localStorage.setItem('masto_instance', 'https://example.social');
     localStorage.setItem('masto_access_token', 'tok');
     localStorage.setItem('masto_client_id', 'cid');

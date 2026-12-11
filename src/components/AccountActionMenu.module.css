@@ -1,11 +1,11 @@
 .wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
 }
 
 .error {
   font-size: 0.75rem;
   color: var(--cds-text-error);
-  margin-right: 0.5rem;
+  margin-right: var(--cds-spacing-03);
 }

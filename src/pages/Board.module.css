@@ -4,34 +4,10 @@
   gap: 1.25rem;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.headerActions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.titleBlock {
-  min-width: 0;
-}
-
 .usage {
-  margin: 0.25rem 0 0;
+  margin: var(--cds-spacing-02) 0 0;
   font-size: 0.8125rem;
   color: var(--cds-text-secondary);
-}
-
-.title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 500;
 }
 
 .compoundTag {
@@ -44,14 +20,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--cds-spacing-04);
   flex-wrap: wrap;
 }
 
 .filterRow {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   flex-wrap: wrap;
 }
 
@@ -71,7 +47,7 @@
 }
 
 .empty {
-  padding: 3rem 1rem;
+  padding: var(--cds-spacing-09) var(--cds-spacing-05);
   text-align: center;
   color: var(--cds-text-secondary);
   background-color: var(--cds-layer);
@@ -80,6 +56,6 @@
 }
 
 .signedOut {
-  padding: 2rem;
+  padding: var(--cds-spacing-07);
   text-align: center;
 }

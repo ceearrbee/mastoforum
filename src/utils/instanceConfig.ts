@@ -86,7 +86,7 @@ export function getPollConfig(): PollConfig {
 
 /**
  * Heuristic for instances that support local-only (`visibility: 'local'`)
- * posting — Pleroma/Akkoma/glitch-style servers advertise the misskey
+ * posting. Pleroma/Akkoma/glitch-style servers advertise the misskey
  * markdown mime type. Vanilla Mastodon does not, so we keep the option hidden.
  */
 export function supportsLocalOnly(): boolean {
@@ -97,7 +97,7 @@ export function supportsLocalOnly(): boolean {
 /**
  * The instance's WebSocket streaming endpoint (`configuration.urls.streaming`
  * from `GET /api/v2/instance`), or `null` when the instance doesn't advertise
- * one — in which case live updates simply don't connect.
+ * one, in which case live updates simply don't connect.
  */
 export function getStreamingUrl(): string | null {
   const url = readConfig().urls?.streaming;

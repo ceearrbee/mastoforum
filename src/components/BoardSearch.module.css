@@ -1,6 +1,6 @@
 .row {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   align-items: stretch;
   flex-wrap: wrap;
 }

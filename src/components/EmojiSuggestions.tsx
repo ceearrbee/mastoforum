@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role */
-// A listbox autocomplete on <ul>/<li> — a native <select> can't render the image
+// A listbox autocomplete on <ul>/<li>, since a native <select> can't render the image
 // rows or float as an overlay.
 import type { mastodon } from 'masto';
 import styles from './ComposerAutocomplete.module.css';

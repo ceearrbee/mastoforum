@@ -1,8 +1,8 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
+  gap: var(--cds-spacing-02);
+  margin-bottom: var(--cds-spacing-03);
 }
 
 .frame {
@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   font-size: 0.75rem;
   color: var(--cds-text-secondary);
 }

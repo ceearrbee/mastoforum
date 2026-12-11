@@ -20,6 +20,7 @@ import FollowRequests from '../pages/FollowRequests';
 import Scheduled from '../pages/Scheduled';
 import MutedAccounts from '../pages/MutedAccounts';
 import Explore from '../pages/Explore';
+import Search from '../pages/Search';
 
 afterEach(cleanup);
 
@@ -58,6 +59,7 @@ describe('heading structure', () => {
     ['Scheduled', <Scheduled key="s" />],
     ['Muted accounts', <MutedAccounts key="mu" />],
     ['Explore', <Explore key="e" />],
+    ['Search', <Search key="s" />],
   ])('signed-out %s renders exactly one h1', (_label, ui) => {
     const { container } = renderWithProviders(ui);
     expect(container.querySelectorAll('h1')).toHaveLength(1);

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import MuteAccountModal from './MuteAccountModal';
+import { expectModalFooterActions } from '../test/modalActions';
 
 function setup() {
   const onConfirm = vi.fn();
@@ -67,5 +68,12 @@ describe('MuteAccountModal', () => {
     );
     expect(container.querySelector('.cds--modal')).toBeNull();
     expect(document.body.querySelector(':scope > .cds--modal')).not.toBeNull();
+  });
+});
+
+describe('MuteAccountModal footer contract', () => {
+  it('focuses the primary action on open and shows Cancel leftmost', async () => {
+    setup();
+    await expectModalFooterActions({ primary: 'Mute', secondary: 'Cancel' });
   });
 });

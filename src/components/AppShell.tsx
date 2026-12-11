@@ -1,5 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import {
+  Content,
+  Header as CarbonHeader,
+  HeaderName,
+  HeaderMenuButton,
+  HeaderGlobalBar,
+  SideNav,
+  SkipToContent,
+} from '@carbon/react';
 import BackToTop from './BackToTop';
 import ErrorBoundary from './ErrorBoundary';
 import Footer from './Footer';
@@ -10,11 +19,18 @@ import RateLimitToast from './RateLimitToast';
 import Toaster from './Toaster';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
-import { RAIL_BREAKPOINT } from '../config';
+import { APP_CONFIG, RAIL_BREAKPOINT } from '../config';
 import styles from './AppShell.module.css';
 
+const NAV_LABEL = 'Primary navigation';
 const desktopQuery = `(min-width: ${RAIL_BREAKPOINT}px)`;
 const isDesktopViewport = () => window.matchMedia(desktopQuery).matches;
+
+// Build-time flag for the Carbon UIShell variant. In dev builds ?uishell also
+// enables it, so the e2e matrix can run it without a second server.
+const USE_UI_SHELL =
+  import.meta.env.VITE_CARBON_UISHELL === '1' ||
+  (import.meta.env.DEV && new URLSearchParams(window.location.search).has('uishell'));
 
 export default function AppShell() {
   const { credentials } = useAuth();
@@ -39,13 +55,48 @@ export default function AppShell() {
   }
 
   const closeNav = useCallback(() => setNavOpen(false), []);
+  // Closing the drawer by keyboard or overlay returns focus to its toggle:
+  // Carbon's HeaderMenuButton in UIShell, the aria-controls button otherwise.
+  const focusNavToggle = useCallback(() => {
+    document
+      .querySelector<HTMLElement>(
+        USE_UI_SHELL ? '.cds--header__menu-toggle' : '[aria-controls="primary-nav"]',
+      )
+      ?.focus();
+  }, []);
   const toggleNav = useCallback(() => setNavOpen((v) => !v), []);
+  // One breakpoint listener for UIShell. It re-renders on every crossing, even
+  // when navOpen keeps its value, so isFixedNav and overlay mode recompute, and
+  // it resets navOpen for the new viewport. The classic layout is CSS only.
+  const subscribeDesktop = useCallback(
+    (onStoreChange: () => void) => {
+      if (!USE_UI_SHELL) return () => {};
+      const mq = window.matchMedia(desktopQuery);
+      const onChange = (e: MediaQueryListEvent) => {
+        setNavOpen(e.matches || settings.keepNavOpen);
+        onStoreChange();
+      };
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    [settings.keepNavOpen],
+  );
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(desktopQuery).matches,
+    () => false,
+  );
   const railRef = useRef<HTMLElement>(null);
   const wasOpenRef = useRef(navOpen);
 
   // Overlay-drawer behaviour only (not desktop, not pinned): focus moves into the
   // drawer on open, and Escape closes it and hands focus back to the toggle.
-  const overlayDrawer = !isDesktopViewport() && !settings.keepNavOpen;
+  const overlayDrawer = !isDesktop && !settings.keepNavOpen;
+  // A rail link closes only the overlay drawer; closing the persistent rail
+  // would inert it and drop it out of the Tab order.
+  const closeNavIfDrawer = useCallback(() => {
+    if (overlayDrawer) setNavOpen(false);
+  }, [overlayDrawer]);
   useEffect(() => {
     const justOpened = navOpen && !wasOpenRef.current;
     wasOpenRef.current = navOpen;
@@ -55,17 +106,99 @@ export default function AppShell() {
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      // Carbon modals close on Escape from their own document listener, which
-      // runs after this one; leave that keypress to the modal.
-      if (document.querySelector('.cds--modal.is-visible')) return;
+      // Leave Escape to an open modal or side panel; the panel's window
+      // listener runs after this one.
+      if (document.querySelector('.cds--modal.is-visible, .cds--side-panel--open')) return;
       setNavOpen(false);
-      document.querySelector<HTMLElement>('[aria-controls="primary-nav"]')?.focus();
+      focusNavToggle();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [navOpen, overlayDrawer]);
+  }, [navOpen, overlayDrawer, focusNavToggle]);
 
   const showRail = credentials != null;
+
+  // Keyed by route so a page crash is contained to the main region
+  // (Header/rail/footer survive) and resets on navigation.
+  const page = (
+    <div className={styles.mainInner}>
+      <GuestBanner />
+      <ErrorBoundary key={location.pathname}>
+        <Outlet />
+      </ErrorBoundary>
+    </div>
+  );
+  const floating = (
+    <>
+      <BackToTop />
+      <RateLimitToast />
+      <Toaster />
+    </>
+  );
+
+  if (USE_UI_SHELL) {
+    // A persistent rail (desktop or keepNavOpen) takes layout space. Otherwise
+    // the nav is an overlay drawer closed by onOverlayClick and Escape.
+    const persistentRail = showRail && (isDesktop || settings.keepNavOpen);
+    return (
+      <div className={styles.uiShell}>
+        <SkipToContent href="#main" />
+        <CarbonHeader aria-label={APP_CONFIG.appName} className={styles.uiHeader}>
+          {showRail && (
+            <HeaderMenuButton
+              aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={navOpen}
+              aria-controls="primary-nav"
+              onClick={toggleNav}
+              isActive={navOpen}
+              // Without this Carbon hides the toggle at >= 66rem, making the
+              // persistent desktop rail unclosable.
+              isCollapsible
+            />
+          )}
+          <HeaderName as={Link} to="/" prefix="">
+            {APP_CONFIG.appName}
+          </HeaderName>
+          <HeaderGlobalBar>
+            <Header variant="uishell" />
+          </HeaderGlobalBar>
+        </CarbonHeader>
+        {showRail && (
+          <SideNav
+            aria-label={NAV_LABEL}
+            id="primary-nav"
+            expanded={navOpen}
+            isFixedNav={persistentRail}
+            // Carbon blur-closes the nav whenever focus leaves it, including
+            // after a link click. Our Escape and overlay wiring closes it instead.
+            addFocusListeners={false}
+            addMouseListeners={false}
+            onOverlayClick={() => {
+              closeNav();
+              focusNavToggle();
+            }}
+          >
+            {/* Carbon supplies inert, overlay and expanded state; the rail content stays ours. */}
+            <div ref={railRef as React.RefObject<HTMLDivElement>} className={styles.uiRailInner}>
+              <LeftRail onNavigate={closeNavIfDrawer} />
+            </div>
+          </SideNav>
+        )}
+        <Content
+          id="main"
+          tabIndex={-1}
+          className={`${styles.uiMain} ${persistentRail && navOpen ? styles.uiMainShifted : ''}`}
+        >
+          {page}
+        </Content>
+        {/* Carbon's fixed rail would cover the footer; mirror the content offset. */}
+        <div className={persistentRail && navOpen ? styles.uiFooterShifted : undefined}>
+          <Footer />
+        </div>
+        {floating}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -85,21 +218,14 @@ export default function AppShell() {
             id="primary-nav"
             ref={railRef}
             className={styles.rail}
-            aria-label="Primary navigation"
+            aria-label={NAV_LABEL}
             inert={!navOpen}
           >
-            <LeftRail onNavigate={closeNav} />
+            <LeftRail onNavigate={closeNavIfDrawer} />
           </aside>
         )}
         <main id="main" className={styles.main} tabIndex={-1}>
-          <div className={styles.mainInner}>
-            <GuestBanner />
-            {/* Keyed by route so a page crash is contained to the main region
-                (Header/rail/footer survive) and resets on navigation. */}
-            <ErrorBoundary key={location.pathname}>
-              <Outlet />
-            </ErrorBoundary>
-          </div>
+          {page}
         </main>
       </div>
 
@@ -116,9 +242,7 @@ export default function AppShell() {
         tabIndex={navOpen ? 0 : -1}
         aria-hidden={!navOpen}
       />
-      <BackToTop />
-      <RateLimitToast />
-      <Toaster />
+      {floating}
     </div>
   );
 }

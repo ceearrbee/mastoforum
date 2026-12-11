@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@carbon/react';
+import { Button, ContainedListItem } from '@carbon/react';
 import { useAuth } from '../context/AuthContext';
 import { useAccountRelationshipActions, useMutes, type MutedAccount } from '../hooks/api';
 import AvatarChip from '../components/AvatarChip';
 import EmojiText from '../components/EmojiText';
 import PageHeading from '../components/PageHeading';
 import PaginatedList from '../components/PaginatedList';
+import RowList from '../components/RowList';
 import { displayNameOf } from '../utils/status';
 import { pushToast } from '../utils/toast';
 import styles from './MutedAccounts.module.css';
@@ -17,7 +18,19 @@ function MutedRow({ account }: { account: MutedAccount }) {
   });
 
   return (
-    <li className={styles.item}>
+    <ContainedListItem
+      action={
+        <Button
+          kind="tertiary"
+          size="sm"
+          disabled={isPending}
+          aria-label={`Unmute @${account.acct}`}
+          onClick={unmute}
+        >
+          Unmute
+        </Button>
+      }
+    >
       <Link to={`/@${encodeURIComponent(account.acct)}`} className={styles.who}>
         <AvatarChip account={account} size="md" />
         <span className={styles.names}>
@@ -35,16 +48,7 @@ function MutedRow({ account }: { account: MutedAccount }) {
           )}
         </span>
       </Link>
-      <Button
-        kind="tertiary"
-        size="sm"
-        disabled={isPending}
-        aria-label={`Unmute @${account.acct}`}
-        onClick={unmute}
-      >
-        Unmute
-      </Button>
-    </li>
+    </ContainedListItem>
   );
 }
 
@@ -55,7 +59,7 @@ export default function MutedAccounts() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Muted accounts</PageHeading>
+        <PageHeading>Muted accounts</PageHeading>
         <p className={styles.empty}>Sign in to manage muted accounts.</p>
       </div>
     );
@@ -63,7 +67,7 @@ export default function MutedAccounts() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Muted accounts</PageHeading>
+      <PageHeading>Muted accounts</PageHeading>
 
       <PaginatedList
         items={items}
@@ -77,11 +81,7 @@ export default function MutedAccounts() {
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
       >
-        <ul className={styles.list}>
-          {items.map((account) => (
-            <MutedRow key={account.id} account={account} />
-          ))}
-        </ul>
+        <RowList items={items} renderItem={(account) => <MutedRow key={account.id} account={account} />} />
       </PaginatedList>
     </div>
   );

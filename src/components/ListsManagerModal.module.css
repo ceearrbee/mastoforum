@@ -1,13 +1,13 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--cds-spacing-05);
 }
 
 .createRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   align-items: end;
 }
 
@@ -36,14 +36,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  gap: var(--cds-spacing-03);
+  padding: var(--cds-spacing-03) var(--cds-spacing-03) var(--cds-spacing-03) var(--cds-spacing-04);
 }
 
 .membersToggle {
   background: transparent;
   border: 0;
-  padding: 0.25rem 0;
+  padding: var(--cds-spacing-02) 0;
   font: inherit;
   font-weight: 600;
   color: var(--cds-text-primary);
@@ -64,7 +64,7 @@
 
 .listActions {
   display: flex;
-  gap: 0.125rem;
+  gap: var(--cds-spacing-01);
 }
 
 .renameForm {
@@ -81,8 +81,8 @@
 .members {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem 0.75rem;
+  gap: var(--cds-spacing-03);
+  padding: var(--cds-spacing-03) var(--cds-spacing-04) var(--cds-spacing-04);
   border-top: 1px solid var(--cds-border-subtle);
 }
 
@@ -95,7 +95,7 @@
 .searchRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   align-items: end;
 }
 
@@ -106,20 +106,20 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
 }
 
 .memberRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .member {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

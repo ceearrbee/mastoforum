@@ -2,7 +2,7 @@
  * Count user-perceived characters (grapheme clusters) in a string.
  *
  * Mastodon counts a status against `max_characters` by grapheme, so a flag
- * emoji or a ZWJ family sequence each weigh 1 — not their UTF-16 length.
+ * emoji or a ZWJ family sequence each weigh 1 (their UTF-16 length does not count).
  * Uses the runtime's `Intl.Segmenter` (no dependency); falls back to the
  * spread operator (code points) on the rare runtime that lacks it.
  */

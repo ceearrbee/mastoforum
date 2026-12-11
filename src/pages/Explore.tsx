@@ -80,7 +80,7 @@ export default function Explore() {
   if (!credentials && !isGuest) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Explore</PageHeading>
+        <PageHeading>Explore</PageHeading>
         <p className={styles.empty}>Sign in to explore trending tags.</p>
       </div>
     );
@@ -98,7 +98,7 @@ export default function Explore() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Explore</PageHeading>
+      <PageHeading>Explore</PageHeading>
       <p className={styles.lede}>
         Tags picking up activity on your instance. Each one is a board
         {credentials ? '; follow it to keep it in your sidebar.' : '.'}

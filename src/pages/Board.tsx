@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button } from '@carbon/react';
+import { Button, PageHeader, PageHeaderContent } from '@carbon/react';
 import { Add } from '@carbon/icons-react';
 import { useAuth } from '../context/AuthContext';
 import { requireClient } from '../utils/client';
@@ -139,44 +139,47 @@ export default function Board() {
   return (
     <AsideLayout aside={<BoardFacts tag={decodedTag} info={tagInfo} />} label="About this board">
       <div className={styles.page}>
-        <div className={styles.header}>
-          <div className={styles.titleBlock}>
-            <h1 className={styles.title}>
-              #{decodedTag}
-              {filterOptions?.all && (
-                <span className={styles.compoundTag}> + #{filterOptions.all.join(' + #')}</span>
-              )}
-            </h1>
-            {usage && !wide && <p className={styles.usage}>{weeklyUsageLabel(usage)}</p>}
-          </div>
-          <div className={styles.headerActions}>
-            {isGuest ? (
-              <SignInButton label={signInTo('follow or post')} />
-            ) : (
+        <PageHeader>
+          <PageHeaderContent
+            title={
               <>
-                <PinBoardButton tag={decodedTag} />
-                {tagInfo && (
-                  <Button
-                    kind={tagInfo.following ? 'tertiary' : 'secondary'}
-                    size="md"
-                    onClick={() => followMutation.mutate()}
-                    disabled={followMutation.isPending}
-                  >
-                    {tagInfo.following ? 'Unfollow tag' : 'Follow tag'}
-                  </Button>
+                #{decodedTag}
+                {filterOptions?.all && (
+                  <span className={styles.compoundTag}> + #{filterOptions.all.join(' + #')}</span>
                 )}
-                <Button
-                  kind="primary"
-                  size="md"
-                  renderIcon={Add}
-                  onClick={() => setComposerOpen(true)}
-                >
-                  New topic
-                </Button>
               </>
-            )}
-          </div>
-        </div>
+            }
+            pageActions={
+              isGuest ? (
+                <SignInButton label={signInTo('follow or post')} />
+              ) : (
+                <>
+                  <PinBoardButton tag={decodedTag} />
+                  {tagInfo && (
+                    <Button
+                      kind={tagInfo.following ? 'tertiary' : 'secondary'}
+                      size="md"
+                      onClick={() => followMutation.mutate()}
+                      disabled={followMutation.isPending}
+                    >
+                      {tagInfo.following ? 'Unfollow tag' : 'Follow tag'}
+                    </Button>
+                  )}
+                  <Button
+                    kind="primary"
+                    size="md"
+                    renderIcon={Add}
+                    onClick={() => setComposerOpen(true)}
+                  >
+                    New topic
+                  </Button>
+                </>
+              )
+            }
+          >
+            {usage && !wide && <p className={styles.usage}>{weeklyUsageLabel(usage)}</p>}
+          </PageHeaderContent>
+        </PageHeader>
 
         <div className={styles.toolbar}>
           <SortPills value={sort} onChange={setSort} />

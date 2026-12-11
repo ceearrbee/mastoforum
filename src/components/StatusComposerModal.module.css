@@ -1,7 +1,7 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--cds-spacing-05);
 }
 
 .editor {
@@ -33,7 +33,7 @@
 }
 
 .scheduleInput {
-  padding: 0.375rem 0.5rem;
+  padding: 0.375rem var(--cds-spacing-03);
   border: 1px solid var(--cds-border-strong);
   background-color: var(--cds-field);
   color: var(--cds-text-primary);

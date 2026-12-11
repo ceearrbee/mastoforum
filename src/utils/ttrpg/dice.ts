@@ -192,7 +192,7 @@ export function formatRoll(result: DiceResult): string {
 }
 
 /**
- * Longest line `formatRoll` could produce for this spec — every die showing its
+ * Longest line `formatRoll` could produce for this spec: every die showing its
  * maximum face. Used by the composer's character counter so a pending `/roll`
  * can be budgeted without rerolling on every keystroke.
  */

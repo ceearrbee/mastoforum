@@ -74,7 +74,7 @@ export default function Notifications() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Notifications</PageHeading>
+        <PageHeading>Notifications</PageHeading>
         <p className={styles.empty}>Sign in to see notifications.</p>
       </div>
     );
@@ -82,7 +82,7 @@ export default function Notifications() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Notifications</PageHeading>
+      <PageHeading>Notifications</PageHeading>
       <PillGroup
         label="Filter notifications"
         options={NOTIFICATION_FILTERS.map(({ key, label }) => ({ key, label }))}

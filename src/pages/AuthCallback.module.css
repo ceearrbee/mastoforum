@@ -1,17 +1,17 @@
 .errorPage {
-  padding: 2rem;
+  padding: var(--cds-spacing-07);
   max-width: 600px;
   margin: 0 auto;
 }
 
 .actions {
-  margin-top: 1.5rem;
+  margin-top: var(--cds-spacing-06);
 }
 
 .loadingPage {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
+  gap: var(--cds-spacing-05);
   min-height: 100vh;
 }

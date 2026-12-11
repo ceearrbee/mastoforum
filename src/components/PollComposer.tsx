@@ -1,6 +1,15 @@
 import { useId } from 'react';
-import { Button, Select, SelectItem, TextInput, Toggle } from '@carbon/react';
-import { Add, Close } from '@carbon/icons-react';
+import {
+  Button,
+  Select,
+  SelectItem,
+  TextInput,
+  Toggletip,
+  ToggletipButton,
+  ToggletipContent,
+  Toggle,
+} from '@carbon/react';
+import { Add, Close, Information } from '@carbon/icons-react';
 import { getPollConfig } from '../utils/instanceConfig';
 import { canAddOption, canRemoveOption, MIN_POLL_OPTIONS } from '../utils/poll';
 import styles from './PollComposer.module.css';
@@ -73,7 +82,21 @@ export default function PollComposer({ value, onChange, disabled }: Props) {
   return (
     <div className={styles.panel}>
       <div className={styles.head}>
-        <span className={styles.title}>Poll</span>
+        <span className={styles.title}>
+          Poll{' '}
+          <Toggletip align="bottom-left">
+            <ToggletipButton label="About polls">
+              <Information />
+            </ToggletipButton>
+            <ToggletipContent>
+              <p>
+                Voters pick one option, or several if you allow multiple choices. Totals can stay
+                hidden until the poll ends, and the poll closes automatically after the length you
+                set.
+              </p>
+            </ToggletipContent>
+          </Toggletip>
+        </span>
         <Button kind="ghost" size="sm" renderIcon={Close} onClick={() => onChange(null)}>
           Remove poll
         </Button>

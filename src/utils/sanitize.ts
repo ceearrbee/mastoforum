@@ -72,8 +72,8 @@ function replaceShortcodes(root: DocumentFragment, emojis: ReadonlyArray<CustomE
 export interface SanitizeOptions {
   /**
    * Wrap the plain-text tabletop conventions (dice, speech, OOC, stat blocks)
-   * in styling hooks. Off unless the reader has opted in — see the
-   * `tabletopTools` setting.
+   * in styling hooks. Off unless the reader has opted in (see the
+   * `tabletopTools` setting).
    */
   enhanceTabletop?: boolean;
 }

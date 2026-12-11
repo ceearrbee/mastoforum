@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import NewTopicModal from './NewTopicModal';
+import { expectModalFooterActions, expectPassiveModal } from '../test/modalActions';
 
 vi.mock('../utils/queries', () => ({
   useFollowedTags: () => ({ data: [{ name: 'dnd' }, { name: 'books' }] }),
@@ -126,5 +127,26 @@ describe('NewTopicModal closing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'detach' }));
     fireEvent.click(screen.getByRole('button', { name: 'editor cancel' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('NewTopicModal footer contract', () => {
+  it('passive topic modal: no footer, focus on the close button', async () => {
+    renderModal({ tag: 'dnd' });
+    await expectPassiveModal();
+  });
+
+  it('nested danger confirm over the passive modal: Discard/Cancel footer', async () => {
+    renderModal({ tag: 'dnd' });
+    fireEvent.click(screen.getByRole('button', { name: 'attach' }));
+    fireEvent.click(screen.getByRole('button', { name: 'editor cancel' }));
+    // Focus is not asserted: Carbon's wrapFocus re-wraps it across the two open
+    // modals on a timeout, and jsdom (offsetParent always null) falls back to
+    // body.focus(), so the result would depend on the jsdom artifact.
+    await expectModalFooterActions({
+      primary: 'Discard',
+      secondary: 'Cancel',
+      focus: 'none',
+    });
   });
 });

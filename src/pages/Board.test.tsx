@@ -33,7 +33,7 @@ const tag = (history: unknown) =>
   ({ name: 'dnd', following: false, history }) as unknown as mastodon.v1.Tag;
 
 function renderBoard() {
-  render(
+  return render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/board/dnd']}>
         <Routes>
@@ -46,7 +46,7 @@ function renderBoard() {
 
 beforeEach(() => localStorage.clear());
 
-describe('Board header', () => {
+describe('Board usage stats', () => {
   it('shows posts over the last 7 days and people on the busiest day', () => {
     tagInfo.data = tag(Array.from({ length: 7 }, (_, i) => day(10 - i, '3', '2')));
     renderBoard();
@@ -69,5 +69,15 @@ describe('Board header', () => {
     tagInfo.data = tag([]);
     renderBoard();
     expect(screen.getByRole('button', { name: 'pin dnd' })).toBeInTheDocument();
+  });
+});
+
+describe('Board header', () => {
+  it('keeps exactly one h1 with the board title and its header actions', () => {
+    const { container } = renderBoard();
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: '#dnd' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'pin dnd' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New topic' })).toBeInTheDocument();
   });
 });

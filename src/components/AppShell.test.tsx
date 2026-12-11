@@ -4,7 +4,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import AppShell from './AppShell';
 import { SettingsProvider } from '../context/SettingsContext';
 
-// Keep the test focused on AppShell's own open/close logic — stub the heavy
+// Keep the test focused on AppShell's own open/close logic: stub the heavy
 // children (Header pulls in many API hooks). The Header stub re-exposes the
 // onMenuToggle prop as a plain button so a test can open the drawer.
 vi.mock('./Header', () => ({
@@ -15,9 +15,17 @@ vi.mock('./Header', () => ({
   ),
 }));
 vi.mock('./LeftRail', () => ({
-  default: () => (
+  default: ({ onNavigate }: { onNavigate?: () => void }) => (
     <nav>
-      <a href="/rail-target">rail-link</a>
+      <a
+        href="/rail-target"
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate?.();
+        }}
+      >
+        rail-link
+      </a>
     </nav>
   ),
 }));
@@ -80,6 +88,34 @@ describe('AppShell navigation drawer', () => {
     expect(isOpen()).toBe(false);
   });
 
+  it('closes the drawer when a rail link is clicked on a narrow viewport', () => {
+    const { isOpen } = renderShell();
+    fireEvent.click(screen.getByText('toggle-menu'));
+    expect(isOpen()).toBe(true);
+
+    fireEvent.click(screen.getByText('rail-link'));
+    expect(isOpen()).toBe(false);
+  });
+
+  it('leaves the nav open when a rail link is clicked on a desktop viewport', () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    const { isOpen, rail } = renderShell();
+    expect(isOpen()).toBe(true);
+
+    fireEvent.click(screen.getByText('rail-link'));
+    expect(isOpen()).toBe(true);
+    expect(rail()).not.toHaveAttribute('inert');
+  });
+
   it('keeps the drawer open across navigation when keepNavOpen is set', () => {
     localStorage.setItem('masto_settings', JSON.stringify({ keepNavOpen: true }));
     const { isOpen } = renderShell();
@@ -122,5 +158,21 @@ describe('AppShell drawer keyboard access', () => {
     const { isOpen } = renderShell();
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(isOpen()).toBe(true);
+  });
+
+  it('leaves Escape to an open side panel', () => {
+    const { isOpen } = renderShell();
+    fireEvent.click(screen.getByText('toggle-menu'));
+    expect(isOpen()).toBe(true);
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<aside class="cds--side-panel cds--side-panel--open" />',
+    );
+    try {
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      expect(isOpen()).toBe(true);
+    } finally {
+      document.body.querySelector('.cds--side-panel')?.remove();
+    }
   });
 });

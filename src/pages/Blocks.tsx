@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Tab, TabList, TabPanel, TabPanels, Tabs } from '@carbon/react';
+import { Button, ContainedListItem, Tab, TabList, TabPanel, TabPanels, Tabs } from '@carbon/react';
 import type { mastodon } from 'masto';
 import { useAuth } from '../context/AuthContext';
 import { useAccountRelationshipActions, useBlocks, useDomainBlocks } from '../hooks/api';
@@ -9,6 +9,7 @@ import AvatarChip from '../components/AvatarChip';
 import EmojiText from '../components/EmojiText';
 import PageHeading from '../components/PageHeading';
 import PaginatedList from '../components/PaginatedList';
+import RowList from '../components/RowList';
 import { errorMessage } from '../utils/apiErrors';
 import { requireClient } from '../utils/client';
 import { displayNameOf } from '../utils/status';
@@ -23,7 +24,19 @@ function BlockedRow({ account }: { account: mastodon.v1.Account }) {
   });
 
   return (
-    <li className={styles.item}>
+    <ContainedListItem
+      action={
+        <Button
+          kind="tertiary"
+          size="sm"
+          disabled={isPending}
+          aria-label={`Unblock @${account.acct}`}
+          onClick={unblock}
+        >
+          Unblock
+        </Button>
+      }
+    >
       <Link to={`/@${encodeURIComponent(account.acct)}`} className={styles.who}>
         <AvatarChip account={account} size="md" />
         <span className={styles.names}>
@@ -33,16 +46,7 @@ function BlockedRow({ account }: { account: mastodon.v1.Account }) {
           <span className={styles.handle}>@{account.acct}</span>
         </span>
       </Link>
-      <Button
-        kind="tertiary"
-        size="sm"
-        disabled={isPending}
-        aria-label={`Unblock @${account.acct}`}
-        onClick={unblock}
-      >
-        Unblock
-      </Button>
-    </li>
+    </ContainedListItem>
   );
 }
 
@@ -61,11 +65,7 @@ function BlockedAccounts() {
       isFetchingNextPage={isFetchingNextPage}
       fetchNextPage={fetchNextPage}
     >
-      <ul className={styles.list}>
-        {items.map((account) => (
-          <BlockedRow key={account.id} account={account} />
-        ))}
-      </ul>
+      <RowList items={items} renderItem={(account) => <BlockedRow key={account.id} account={account} />} />
     </PaginatedList>
   );
 }
@@ -89,18 +89,21 @@ function BlockedDomainRow({ domain }: { domain: string }) {
   });
 
   return (
-    <li className={styles.item}>
+    <ContainedListItem
+      action={
+        <Button
+          kind="tertiary"
+          size="sm"
+          disabled={unblock.isPending}
+          aria-label={`Unblock ${domain}`}
+          onClick={() => unblock.mutate()}
+        >
+          Unblock
+        </Button>
+      }
+    >
       <span className={styles.domain}>{domain}</span>
-      <Button
-        kind="tertiary"
-        size="sm"
-        disabled={unblock.isPending}
-        aria-label={`Unblock ${domain}`}
-        onClick={() => unblock.mutate()}
-      >
-        Unblock
-      </Button>
-    </li>
+    </ContainedListItem>
   );
 }
 
@@ -120,11 +123,7 @@ function BlockedDomains() {
       isFetchingNextPage={isFetchingNextPage}
       fetchNextPage={fetchNextPage}
     >
-      <ul className={styles.list}>
-        {items.map((domain) => (
-          <BlockedDomainRow key={domain} domain={domain} />
-        ))}
-      </ul>
+      <RowList items={items} renderItem={(domain) => <BlockedDomainRow key={domain} domain={domain} />} />
     </PaginatedList>
   );
 }
@@ -138,7 +137,7 @@ export default function Blocks() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Blocked accounts and domains</PageHeading>
+        <PageHeading>Blocked accounts and domains</PageHeading>
         <p className={styles.empty}>Sign in to manage blocks.</p>
       </div>
     );
@@ -147,7 +146,7 @@ export default function Blocks() {
   // Only the active panel mounts, so the domain list is fetched on demand.
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Blocked accounts and domains</PageHeading>
+      <PageHeading>Blocked accounts and domains</PageHeading>
       <Tabs selectedIndex={tab} onChange={({ selectedIndex }) => setTab(selectedIndex)}>
         <TabList aria-label="Block lists">
           {TABS.map((label) => (

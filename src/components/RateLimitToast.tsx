@@ -23,7 +23,7 @@ export default function RateLimitToast() {
   }, []);
 
   if (!toast) return null;
-  // Display the static initial wait — we don't need a live countdown for a toast.
+  // Display the static initial wait; a toast needs no live countdown.
   const seconds = Math.max(1, Math.ceil(toast.retryInMs / 1000));
   return (
     <div

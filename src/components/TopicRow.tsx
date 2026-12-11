@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tag } from '@carbon/react';
 import { Attachment, ChevronDown, ChevronRight, ChevronUp, Image } from '@carbon/icons-react';
@@ -10,6 +10,7 @@ import SanitizedHtml from './SanitizedHtml';
 import TagPill from './TagPill';
 import VisuallyHidden from './VisuallyHidden';
 import { isPostCollapsed, togglePostCollapse, useCollapseMap } from '../utils/collapsedPosts';
+import { stripHtml } from '../utils/sanitize';
 import { useThreadReadMap } from '../utils/readState';
 import {
   boosterOf,
@@ -23,6 +24,13 @@ import { relativeTime } from '../utils/time';
 import styles from './TopicRow.module.css';
 
 export type TopicDetail = 'titles' | 'expanded' | 'full';
+
+/**
+ * Posts with more stripped text than this get the clamped preview and "Show
+ * more" even in full detail. The clamp is CSS, so find-in-page still reaches
+ * the whole body.
+ */
+export const LONG_POST_CHARS = 1200;
 
 interface Props {
   post: mastodon.v1.Status;
@@ -72,6 +80,11 @@ export default function TopicRow({
   const collapsed = isPostCollapsed(collapseMap, post.id, !defaultExpanded);
   const hasContent = Boolean(display.content);
   const hasMedia = Boolean(display.mediaAttachments && display.mediaAttachments.length > 0);
+  // A very long post in full detail gets the clamped disclosure treatment too.
+  const autoClamp = useMemo(
+    () => resolvedDetail === 'full' && stripHtml(displayStatus(post).content).length > LONG_POST_CHARS,
+    [resolvedDetail, post],
+  );
   const hasExpandable = hasContent || hasMedia;
   const showBody = !collapsed && hasExpandable;
   const seen = readMap[display.id];
@@ -129,12 +142,12 @@ export default function TopicRow({
         </p>
         {showBody && (
           <TopicBody
-            key={`${clampedMode ? 'clamped' : 'full'}-${showMedia ? 'media' : 'nomedia'}`}
+            key={`${clampedMode || autoClamp ? 'clamped' : 'full'}-${showMedia ? 'media' : 'nomedia'}`}
             bodyId={`topic-body-${display.id}`}
             display={display}
             hasContent={hasContent}
             hasMedia={hasMedia}
-            clampedMode={clampedMode}
+            clampedMode={clampedMode || autoClamp}
             showMedia={showMedia}
             enhanceTabletop={enhanceTabletop}
           />

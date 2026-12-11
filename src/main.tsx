@@ -18,9 +18,10 @@ import {
 import { installGlobalErrorHandlers, reportError, type ErrorSource } from './utils/telemetry';
 import { isReadRefused } from './utils/access';
 import './index.css';
+import './styles/carbon-spacing.css';
 import '@carbon/styles/css/styles.css';
 
-// Statuses the UI already handles gracefully — not worth reporting as bugs.
+// Statuses the UI already handles gracefully, so not worth reporting as bugs.
 const EXPECTED_STATUSES = new Set([401, 403, 404, 422, 429]);
 
 const handleApiError = (err: unknown, source: ErrorSource) => {
@@ -31,7 +32,7 @@ const handleApiError = (err: unknown, source: ErrorSource) => {
     return;
   }
   // Report genuine server failures (5xx, unexpected codes). Skip client-side
-  // validation Errors (no HTTP status — the UI surfaces those itself) and the
+  // validation Errors (no HTTP status; the UI surfaces those itself) and the
   // expected statuses above.
   const status = httpStatus(err);
   if (status !== undefined && !EXPECTED_STATUSES.has(status)) {

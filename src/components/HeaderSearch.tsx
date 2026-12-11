@@ -17,7 +17,7 @@ export default function HeaderSearch() {
   const [suggestDismissed, setSuggestDismissed] = useState(false);
 
   // Live hashtag suggestions while the user types a single `#tag` token. The
-  // debounced query feeds a cached query hook — no hand-rolled timer/fetch here.
+  // debounced query feeds a cached query hook; no hand-rolled timer/fetch here.
   const tagQuery = tagQueryFromInput(searchValue) ?? '';
   const debouncedTagQuery = useDebounce(tagQuery, 200);
   const { data: hashtags } = useTagSearch(debouncedTagQuery);

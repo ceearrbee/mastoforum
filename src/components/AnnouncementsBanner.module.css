@@ -1,14 +1,14 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .banner {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  gap: var(--cds-spacing-03);
+  padding: var(--cds-spacing-04) var(--cds-spacing-04) var(--cds-spacing-04) var(--cds-spacing-05);
   border: 1px solid var(--cds-border-subtle);
   border-left: 3px solid var(--cds-support-info);
   border-radius: 4px;
@@ -23,7 +23,7 @@
 }
 
 .content :global(p) {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--cds-spacing-03);
 }
 
 .content :global(p:last-child) {

@@ -17,7 +17,7 @@ describe('useDebounce', () => {
     });
 
     rerender({ value: 'b' });
-    expect(result.current).toBe('a'); // not yet — still within the window
+    expect(result.current).toBe('a'); // not yet, still within the window
 
     act(() => vi.advanceTimersByTime(199));
     expect(result.current).toBe('a');

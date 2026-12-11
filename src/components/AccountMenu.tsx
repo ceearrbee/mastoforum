@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType } from 'react';
+import { useMemo, type ComponentType, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { OverflowMenu, OverflowMenuItem } from '@carbon/react';
 import { UserAvatar } from '@carbon/icons-react';
@@ -11,10 +11,12 @@ import styles from './Header.module.css';
 interface Props {
   onOpenSettings: () => void;
   onAddAccount: () => void;
+  /** Receives the menu's trigger button, so a panel opened from the menu can return focus to it. */
+  triggerRef?: RefObject<HTMLElement | null>;
 }
 
 /** The header's avatar overflow menu: profile pages, settings, account switching, log out. */
-export default function AccountMenu({ onOpenSettings, onAddAccount }: Props) {
+export default function AccountMenu({ onOpenSettings, onAddAccount, triggerRef }: Props) {
   const { credentials, accounts, logout, switchAccount } = useAuth();
   const navigate = useNavigate();
   const { data: currentUser } = useCurrentUser();
@@ -33,11 +35,13 @@ export default function AccountMenu({ onOpenSettings, onAddAccount }: Props) {
 
   return (
     <OverflowMenu
+      // Carbon types this ref as a div; at runtime it is the trigger button.
+      ref={triggerRef as RefObject<HTMLDivElement>}
       size="md"
       menuOptionsClass={styles.accountMenu}
       renderIcon={accountIcon}
       iconDescription={
-        hasRequests ? `Account menu — ${followRequestCount} follow requests` : 'Account menu'
+        hasRequests ? `Account menu, ${followRequestCount} follow requests` : 'Account menu'
       }
       flipped
     >

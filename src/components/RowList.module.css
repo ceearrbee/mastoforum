@@ -1,0 +1,17 @@
+/* Carbon reserves a fixed 64px absolute slot for a list item's action, too
+   small for button sets. Lay out content 1fr, actions auto, centered. */
+.list :global(.cds--contained-list-item) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--cds-spacing-04);
+  align-items: center;
+}
+
+.list :global(.cds--contained-list-item__action) {
+  position: static;
+  height: auto;
+}
+
+.list :global(.cds--contained-list-item__content) {
+  padding-inline-end: 0;
+}

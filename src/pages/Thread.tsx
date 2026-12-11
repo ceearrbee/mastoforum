@@ -115,6 +115,12 @@ export default function Thread() {
     setReplyQuote(quote);
   }, []);
   const [editTarget, setEditTarget] = useState<mastodon.v1.Status | null>(null);
+  // editTarget stays set while the panel is closed so an abandoned edit keeps
+  // its draft (the composer reseeds only when editedAt changes); editOpen
+  // alone toggles the panel.
+  const [editOpen, setEditOpen] = useState(false);
+  // Where focus returns when the edit panel closes; set when an edit starts.
+  const editLauncherRef = useRef<HTMLElement | null>(null);
   const [quoteTarget, setQuoteTarget] = useState<mastodon.v1.Status | null>(null);
   const [postToDelete, setPostToDelete] = useState<mastodon.v1.Status | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -365,8 +371,8 @@ export default function Thread() {
     visiblePosts.every((p) => isPostCollapsed(collapseMap, p.id, false));
 
   const toggleCollapseAll = useCallback(() => {
-    // Collapse-all only needs the roots in tree view — their subtrees fold with
-    // them — but writing every id keeps flat and tree view in agreement.
+    // Collapse-all only needs the roots in tree view (their subtrees fold with
+    // them), but writing every id keeps flat and tree view in agreement.
     const ids = (settings.threadView === 'flat' ? flat.map((f) => f.post) : tree.map((o) => o.post))
       .map((p) => p.id);
     setManyPostCollapse(ids, allCollapsed ? 'expanded' : 'collapsed');
@@ -419,7 +425,12 @@ export default function Thread() {
           ownAccountId={currentUser?.id}
           onAction={handleAction}
           onReplyClick={isGuest ? undefined : startReply}
-          onEditClick={setEditTarget}
+          onEditClick={(status) => {
+            editLauncherRef.current =
+              postEls.current.get(displayStatus(status).id) ?? composerRef.current;
+            setEditTarget(status);
+            setEditOpen(true);
+          }}
           onDeleteClick={setPostToDelete}
           onQuoteClick={quoteEnabled ? setQuoteTarget : undefined}
           readOnly={isGuest}
@@ -482,7 +493,7 @@ export default function Thread() {
 
         <div className={styles.titleRow}>
           {threadData && (
-            <h1 className={styles.title}>{statusTitle(threadData.mainPost)}</h1>
+            <PageHeading>{statusTitle(threadData.mainPost)}</PageHeading>
           )}
           {threadData && !isGuest && (
             <Button
@@ -563,7 +574,11 @@ export default function Thread() {
           />
         )}
 
-        <div ref={composerRef}>
+        <div
+          ref={composerRef}
+          tabIndex={-1}
+          data-testid="composer-launcher"
+        >
           {isGuest ? (
             <GuestSignInCard action="reply" />
           ) : (
@@ -588,9 +603,10 @@ export default function Thread() {
 
         {editTarget && (
           <StatusComposerModal
-            open
-            onClose={() => setEditTarget(null)}
+            open={editOpen}
+            onClose={() => setEditOpen(false)}
             mode={{ kind: 'edit', status: editTarget }}
+            launcherRef={editLauncherRef}
           />
         )}
 

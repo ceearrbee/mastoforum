@@ -1,0 +1,20 @@
+/*
+ * Carbon spacing scale ($spacing-01..13). @carbon/styles defines
+ * --cds-spacing-* only inside component blocks, not on :root, so CSS modules
+ * need this copy; tests/spacingTokens.test.ts checks every token used exists.
+ */
+:root {
+  --cds-spacing-01: 0.125rem;
+  --cds-spacing-02: 0.25rem;
+  --cds-spacing-03: 0.5rem;
+  --cds-spacing-04: 0.75rem;
+  --cds-spacing-05: 1rem;
+  --cds-spacing-06: 1.5rem;
+  --cds-spacing-07: 2rem;
+  --cds-spacing-08: 2.5rem;
+  --cds-spacing-09: 3rem;
+  --cds-spacing-10: 4rem;
+  --cds-spacing-11: 5rem;
+  --cds-spacing-12: 6rem;
+  --cds-spacing-13: 10rem;
+}

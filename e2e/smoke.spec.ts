@@ -1,64 +1,13 @@
-import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { test, expect } from '@playwright/test';
+import { ACCOUNT, axeScan, FAKE, seedSession, stubApi } from './helpers';
 
 /**
  * Browser smoke + accessibility against the running app. Uses a seeded fake
  * session and stubbed API responses, so it needs no real instance or secrets
- * (unlike auth.spec.ts). Exercises the bug fixes from this work — profile
- * routing, the rail-modal portal, search tabs — and runs axe (incl. contrast,
+ * (unlike auth.spec.ts). Exercises the bug fixes from this work (profile
+ * routing, the rail-modal portal, search tabs) and runs axe (incl. contrast,
  * which the jsdom unit suite can't check).
  */
-
-const FAKE = 'https://fake.test';
-
-const ACCOUNT = {
-  id: 'acc1',
-  acct: 'ada@social',
-  username: 'ada',
-  displayName: 'Ada Lovelace',
-  avatar: '',
-  note: '<p>First programmer.</p>',
-  emojis: [],
-  bot: false,
-  locked: false,
-  createdAt: '2019-03-08T00:00:00.000Z',
-  followersCount: 0,
-  followingCount: 0,
-  statusesCount: 0,
-  fields: [],
-};
-
-async function seedSession(page: Page) {
-  await page.addInitScript((url) => {
-    localStorage.setItem('masto_instance', url);
-    localStorage.setItem('masto_access_token', 'faketoken');
-    localStorage.setItem('masto_client_id', 'fake');
-    localStorage.setItem('mastoforum_active_instance', url);
-    localStorage.setItem(
-      'mastoforum_accounts',
-      JSON.stringify({ [url]: { url, token: 'faketoken', clientId: 'fake' } }),
-    );
-  }, FAKE);
-}
-
-async function stubApi(page: Page) {
-  // Catch-all empty first; specific overrides registered after (last wins).
-  await page.route('**/api/**', (r) =>
-    r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
-  );
-  await page.route('**/api/v1/accounts/lookup**', (r) =>
-    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ACCOUNT) }),
-  );
-  await page.route('**/api/v2/search**', (r) =>
-    r.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ accounts: [ACCOUNT], statuses: [], hashtags: [{ name: 'linux' }] }),
-    }),
-  );
-}
-
-const axeScan = (page: Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']);
 
 test('signed-out home renders and passes axe (incl. contrast)', async ({ page }) => {
   await page.goto('/');

@@ -13,7 +13,7 @@
   left: 0;
   z-index: 9999;
   transform: translateY(-150%);
-  padding: 0.5rem 1rem;
+  padding: var(--cds-spacing-03) var(--cds-spacing-05);
   background-color: var(--cds-layer);
   color: var(--cds-link-primary);
   border: 1px solid var(--cds-border-strong);
@@ -39,7 +39,7 @@
 .main {
   width: 100%;
   min-width: 0;
-  padding: 1.5rem 1rem 4rem;
+  padding: var(--cds-spacing-06) var(--cds-spacing-05) var(--cds-spacing-10);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,8 +100,8 @@
 }
 
 /* When the user pins the nav open ("Keep navigation menu open"), the rail
-   becomes an in-flow column that pushes content aside at every width — the same
-   layout the ≥1024px block applies — instead of an overlay drawer. */
+   becomes an in-flow column that pushes content aside at every width (the same
+   layout the ≥1024px block applies) instead of an overlay drawer. */
 .shell.pinned .rail {
   position: sticky;
   top: 56px;
@@ -130,7 +130,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  /* Reset native <button> chrome — this is a full-bleed backdrop, not a chip. */
+  /* Reset native <button> chrome; this is a full-bleed backdrop, not a chip. */
   appearance: none;
   border: 0;
   margin: 0;
@@ -162,4 +162,61 @@
   .shell.navOpen .scrim {
     display: none;
   }
+}
+
+/* Carbon UIShell variant (VITE_CARBON_UISHELL or ?uishell); the classic grid
+   above is the default. */
+
+.uiShell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+/* Component CSS loads before Carbon's stylesheet (main.tsx import order), so
+   ties go to Carbon. Rules below scope under .uiShell to win. */
+
+/* Our header content lives inside Carbon's global bar; keep it on one row. */
+.uiHeader :global(.cds--header__global) {
+  flex: 1;
+  min-width: 0;
+}
+
+.uiHeader :global(.cds--header__global) > * {
+  flex: 1;
+}
+
+.uiRailInner {
+  min-height: 100%;
+}
+
+/* Mirrors the classic .main geometry; scoped under .uiShell to outrank
+   Carbon's .cds--content. */
+.uiShell :global(.cds--content) {
+  flex: 1;
+  padding: var(--cds-spacing-06) var(--cds-spacing-05) var(--cds-spacing-10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Carbon insets .cds--content after a side nav by 3rem (16rem expanded) at
+   every width, shrinking a phone page by 48px with the drawer closed. Reset
+   it; .uiMainShifted restores 16rem only for the persistent rail. */
+div.uiShell :global(.cds--side-nav) ~ :global(.cds--content) {
+  margin-inline-start: 0;
+}
+
+div.uiShell :global(.cds--side-nav) ~ :global(.cds--content).uiMainShifted {
+  margin-inline-start: 16rem;
+}
+
+.uiMain:focus {
+  outline: none;
+}
+
+.uiFooterShifted {
+  margin-inline-start: 16rem;
 }

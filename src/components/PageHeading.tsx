@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import styles from './PageHeading.module.css';
 
 interface Props {
   children: ReactNode;
@@ -7,10 +8,11 @@ interface Props {
 }
 
 /**
- * The single page-level `<h1>`. The header brand is no longer a heading, so each
- * routed view — including signed-out fallbacks — renders exactly one of these to
- * keep a valid heading hierarchy (page `h1` → section `h2` → row `h3`).
+ * The single page-level `<h1>`; each routed view renders one. It is a plain
+ * `<h1>` because Carbon's `Heading` demotes to `h2` inside a `Section`.
+ * Typography comes from Carbon's productive-heading-04 tokens.
  */
 export default function PageHeading({ children, className }: Props) {
-  return <h1 className={className}>{children}</h1>;
+  const classes = className ? `${styles.heading} ${className}` : styles.heading;
+  return <h1 className={classes}>{children}</h1>;
 }

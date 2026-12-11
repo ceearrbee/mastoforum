@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
+// Not exported from the package index.
+import BadgeIndicator from '@carbon/react/es/components/BadgeIndicator';
 import { useAuth } from '../context/AuthContext';
 import { clearRecentThreads, useRecentThreads } from '../utils/recentThreads';
-import { useLists } from '../hooks/api';
+import { unreadLabel } from '../utils/unreadLabel';
+import { useLists, useNotificationCount, useUnreadConversationCount } from '../hooks/api';
 import ConfirmModal from './ConfirmModal';
 import ListsManagerModal from './ListsManagerModal';
 import RailBoards from './RailBoards';
@@ -20,8 +23,17 @@ export default function LeftRail({ onNavigate }: Props) {
   const [clearHistoryOpen, setClearHistoryOpen] = useState(false);
 
   const { data: lists = [] } = useLists();
+  // Same cache entries as the header badges.
+  const { data: unreadNotifications } = useNotificationCount();
+  const { data: unreadMessages } = useUnreadConversationCount();
 
   if (!credentials) return null;
+
+  const railBadge = (count: number | undefined) =>
+    count && count > 0 ? (
+      // The link's aria-label announces the count, so hide the visual number.
+      <BadgeIndicator count={count} aria-hidden="true" />
+    ) : null;
 
   return (
     <nav className={styles.rail} aria-label="Forum sections">
@@ -43,8 +55,25 @@ export default function LeftRail({ onNavigate }: Props) {
             </NavLink>
           </li>
           <li>
-            <NavLink to="/messages" className={styles.link} onClick={onNavigate}>
+            <NavLink
+              to="/messages"
+              className={styles.link}
+              aria-label={unreadLabel('Messages', unreadMessages)}
+              onClick={onNavigate}
+            >
               Messages
+              {railBadge(unreadMessages)}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
+              to="/notifications"
+              className={styles.link}
+              aria-label={unreadLabel('Notifications', unreadNotifications)}
+              onClick={onNavigate}
+            >
+              Notifications
+              {railBadge(unreadNotifications)}
             </NavLink>
           </li>
           <li>

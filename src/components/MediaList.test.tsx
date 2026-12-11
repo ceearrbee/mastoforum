@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { mastodon } from 'masto';
 import MediaList, { isMediaCondensed } from './MediaList';
+import { expectPassiveModal } from '../test/modalActions';
 
 function imageAttachment(overrides: Partial<mastodon.v1.MediaAttachment> = {}): mastodon.v1.MediaAttachment {
   return {
@@ -227,5 +228,13 @@ describe('isMediaCondensed', () => {
         } as mastodon.v1.MediaAttachment,
       ]),
     ).toBe(false);
+  });
+});
+
+describe('MediaList lightbox footer contract', () => {
+  it('passive lightbox: no footer, focus on the close button', async () => {
+    render(<MediaList media={[imageAttachment()]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'First photo' }));
+    await expectPassiveModal();
   });
 });

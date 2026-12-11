@@ -2,7 +2,7 @@
  * Minimal, dependency-free SHA-256. Used as a fallback for the PKCE S256
  * challenge when `crypto.subtle` is unavailable (i.e. an insecure context such
  * as plain-HTTP LAN access). Mastodon requires `code_challenge_method=S256`, so
- * we can't downgrade to `plain` — we compute the digest ourselves instead.
+ * we can't downgrade to `plain`, so we compute the digest ourselves instead.
  *
  * Correctness is pinned by known test vectors in sha256.test.ts.
  */

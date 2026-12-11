@@ -1,15 +1,15 @@
 .rail {
-  padding: 1.25rem 1rem;
+  padding: 1.25rem var(--cds-spacing-05);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--cds-spacing-06);
   font-size: 0.875rem;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
   min-width: 0;
 }
 
@@ -25,15 +25,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  gap: var(--cds-spacing-03);
+  margin-bottom: var(--cds-spacing-02);
 }
 
 .clearButton {
   background: transparent;
   border: 0;
   min-height: 2rem;
-  padding: 0.125rem 0.5rem;
+  padding: var(--cds-spacing-01) var(--cds-spacing-03);
   font-size: 0.6875rem;
   color: var(--cds-text-secondary);
   cursor: pointer;
@@ -58,7 +58,7 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--cds-spacing-01);
 }
 
 .list > li {
@@ -67,9 +67,11 @@
 
 .link {
   display: block;
+  /* Positioning context for the absolutely-positioned Carbon BadgeIndicator. */
+  position: relative;
   min-width: 0;
   overflow-wrap: anywhere;
-  padding: 0.4375rem 0.5rem;
+  padding: 0.4375rem var(--cds-spacing-03);
   border-radius: 4px;
   color: var(--cds-text-primary);
   text-decoration: none;
@@ -113,7 +115,7 @@
 .watchItem {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
 }
 
 .watchLink {
@@ -121,7 +123,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .unread {

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { mastodon } from 'masto';
-import TopicRow from './TopicRow';
+import TopicRow, { LONG_POST_CHARS } from './TopicRow';
 import { markThreadSeen } from '../utils/readState';
 
 function post(overrides: Partial<mastodon.v1.Status> = {}): mastodon.v1.Status {
@@ -301,16 +301,31 @@ describe('TopicRow new-reply tag', () => {
   });
 });
 
-describe('TopicRow detail modes', () => {
-  const originalScrollHeight = Object.getOwnPropertyDescriptor(
-    HTMLElement.prototype,
-    'scrollHeight',
-  );
-  const originalClientHeight = Object.getOwnPropertyDescriptor(
-    HTMLElement.prototype,
-    'clientHeight',
-  );
+// jsdom does no layout, so report a clamped body whose content overflows it.
+const layoutDescriptors = {
+  scrollHeight: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight'),
+  clientHeight: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight'),
+};
 
+function mockBodyOverflow() {
+  const heightOf = (value: number) => ({
+    configurable: true,
+    get(this: HTMLElement) {
+      return typeof this.className === 'string' && this.className.includes('bodyWrap') ? value : 0;
+    },
+  });
+  Object.defineProperty(HTMLElement.prototype, 'scrollHeight', heightOf(420));
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', heightOf(176));
+}
+
+function restoreLayout() {
+  for (const [name, descriptor] of Object.entries(layoutDescriptors)) {
+    if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor);
+    else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+  }
+}
+
+describe('TopicRow detail modes', () => {
   beforeEach(() => {
     localStorage.clear();
   });
@@ -318,16 +333,7 @@ describe('TopicRow detail modes', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-    if (originalScrollHeight) {
-      Object.defineProperty(HTMLElement.prototype, 'scrollHeight', originalScrollHeight);
-    } else {
-      delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
-    }
-    if (originalClientHeight) {
-      Object.defineProperty(HTMLElement.prototype, 'clientHeight', originalClientHeight);
-    } else {
-      delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
-    }
+    restoreLayout();
   });
 
   it('respects detail="titles", detail="expanded", and detail="full"', () => {
@@ -368,18 +374,7 @@ describe('TopicRow detail modes', () => {
   });
 
   it('shows "Show more" when body overflows in expanded mode and toggles clamping', async () => {
-    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
-      configurable: true,
-      get() {
-        return typeof this.className === 'string' && this.className.includes('bodyWrap') ? 420 : 0;
-      },
-    });
-    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
-      configurable: true,
-      get() {
-        return typeof this.className === 'string' && this.className.includes('bodyWrap') ? 176 : 0;
-      },
-    });
+    mockBodyOverflow();
 
     const { container } = render(
       <MemoryRouter>
@@ -553,5 +548,62 @@ describe('TopicRow detail modes', () => {
       </MemoryRouter>,
     );
     expect(container.querySelector('article')).toBeNull();
+  });
+});
+
+describe('long-post disclosure', () => {
+  beforeEach(mockBodyOverflow);
+  afterEach(restoreLayout);
+
+  it('clamps a very long post by default and keeps its content in the DOM for find-in-page', async () => {
+    const long = `<p>${'Once upon a time in a distant land there lived a dragon. '.repeat(40)}</p>`;
+    const { container } = render(
+      <MemoryRouter>
+        <TopicRow post={post({ content: long })} expanded />
+      </MemoryRouter>,
+    );
+    // Content stays rendered (findable by browser find), just visually clamped.
+    expect(container.querySelector('.post-content')).not.toBeNull();
+    expect(container.textContent).toContain('lived a dragon');
+    expect(container.querySelector('[class*="bodyClamped"]')).not.toBeNull();
+    const showMore = await screen.findByRole('button', { name: /show more/i });
+    expect(showMore).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('reveals the full post on demand', async () => {
+    const long = `<p>${'Once upon a time in a distant land there lived a dragon. '.repeat(40)}</p>`;
+    const { container } = render(
+      <MemoryRouter>
+        <TopicRow post={post({ content: long })} expanded />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /show more/i }));
+    expect(screen.getByRole('button', { name: /show less/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelector('[class*="bodyClamped"]')).toBeNull();
+  });
+
+  it.each([
+    [LONG_POST_CHARS, false],
+    [LONG_POST_CHARS + 1, true],
+  ])('with %i characters of text, clamped is %s', async (length, clamped) => {
+    const { container } = render(
+      <MemoryRouter>
+        <TopicRow post={post({ content: `<p>${'a'.repeat(length)}</p>` })} expanded />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('[class*="bodyClamped"]') !== null).toBe(clamped);
+    // An unclamped body is never measured, so only the clamped case waits.
+    if (clamped) await screen.findByRole('button', { name: /show more/i });
+    else expect(screen.queryByRole('button', { name: /show more/i })).toBeNull();
+  });
+
+  it('does not clamp short posts', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <TopicRow post={post({ content: '<p>Short and sweet.</p>' })} expanded />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('[class*="bodyClamped"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: /show more/i })).toBeNull();
   });
 });

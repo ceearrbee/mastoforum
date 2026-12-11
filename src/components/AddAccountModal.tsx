@@ -37,6 +37,9 @@ export default function AddAccountModal({ open, onClose }: Props) {
 
   return (
     <Modal
+      // The primary action is disabled until an instance is typed, so give
+      // focus to the field the user must fill in first.
+      selectorPrimaryFocus="#add-account-instance"
       open={open}
       onRequestClose={onClose}
       modalHeading="Add another account"

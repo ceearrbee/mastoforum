@@ -32,8 +32,6 @@ export default function EditHistoryModal({ statusId, open, onClose }: Props) {
       open={open}
       onRequestClose={onClose}
       modalHeading="Edit history"
-      primaryButtonText="Close"
-      onRequestSubmit={onClose}
       passiveModal
       size="md"
     >

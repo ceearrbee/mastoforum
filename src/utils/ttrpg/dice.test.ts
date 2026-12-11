@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatRoll, maxFormattedLength, parseDice, rollDice, type Rng } from './dice';
 
-/** Every die shows its maximum face — deterministic for assertions. */
+/** Every die shows its maximum face, so assertions are deterministic for assertions. */
 const maxRng: Rng = (sides) => sides;
 /** Every die shows 1. */
 const minRng: Rng = () => 1;

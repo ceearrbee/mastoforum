@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { mastodon } from 'masto';
 import ReportModal from './ReportModal';
+import { expectModalFooterActions } from '../test/modalActions';
 
 const api = vi.hoisted(() => ({
   create: vi.fn(),
@@ -202,5 +203,12 @@ describe('ReportModal', () => {
   it('renders under document.body, outside a clipping ancestor', () => {
     setup();
     expect(document.body.querySelector(':scope > .cds--modal')).not.toBeNull();
+  });
+});
+
+describe('ReportModal footer contract', () => {
+  it('focuses the primary action on open and shows Cancel leftmost', async () => {
+    setup();
+    await expectModalFooterActions({ primary: 'Send report', secondary: 'Cancel' });
   });
 });

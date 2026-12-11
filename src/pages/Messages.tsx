@@ -23,7 +23,7 @@ export default function Messages() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Messages</PageHeading>
+        <PageHeading>Messages</PageHeading>
         <p className={styles.empty}>Sign in to see your messages.</p>
       </div>
     );
@@ -31,7 +31,7 @@ export default function Messages() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Messages</PageHeading>
+      <PageHeading>Messages</PageHeading>
 
       <PaginatedList
         items={conversations}

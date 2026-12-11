@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { mastodon } from 'masto';
 import ProfileEditModal from './ProfileEditModal';
+import { expectModalFooterActions } from '../test/modalActions';
 
 const credentials = { url: 'https://home.example', token: 't' };
 
@@ -196,5 +197,12 @@ describe('ProfileEditModal', () => {
     expect(
       screen.getByLabelText('Suggest my account to others and list it in the directory'),
     ).not.toBeChecked();
+  });
+});
+
+describe('ProfileEditModal footer contract', () => {
+  it('focuses the primary action on open and shows Cancel leftmost', async () => {
+    setup();
+    await expectModalFooterActions({ primary: 'Save', secondary: 'Cancel' });
   });
 });

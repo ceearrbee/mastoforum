@@ -2,7 +2,7 @@
  * Recognise the plain-text tabletop conventions in an already-sanitized status
  * body and wrap them in styling hooks.
  *
- * This runs *after* DOMPurify and uses DOM APIs only — `createElement`,
+ * This runs *after* DOMPurify and uses DOM APIs only: `createElement`,
  * `textContent`, node moves. No markup is ever built from a string here, so a
  * crafted post cannot smuggle anything past the sanitizer through this pass.
  * The only tags introduced are `<span>`s carrying fixed class names, which the
@@ -12,7 +12,7 @@
 const LINE_BREAK = 'BR';
 /** Elements that hold a run of `<br>`-separated lines. */
 const LINE_CONTAINERS = 'p, blockquote, li';
-/** Wrappers we've already made — never reprocess their contents. */
+/** Wrappers we've already made; never reprocess their contents. */
 const WRAPPED = 'span.tt-dice, span.tt-speech, span.tt-ooc, span.tt-whisper, span.tt-sheet';
 
 const DICE = /^\s*🎲\s+\S.*=\s*-?\d+\s*$/;
@@ -41,7 +41,7 @@ interface Line {
   kind: LineKind;
 }
 
-/** Speakers are names, not sentences — three words is already generous. */
+/** Speakers are names, not sentences; three words is already generous. */
 function isPlausibleSpeaker(name: string): boolean {
   return name.length > 0 && name.split(/\s+/).length <= 3;
 }
@@ -89,7 +89,7 @@ function wrap(line: Line[], className: string): HTMLSpanElement | null {
   parent.insertBefore(span, first);
   line.forEach((l, index) => {
     l.nodes.forEach((n) => span.appendChild(n));
-    // Keep the separating <br>s inside the wrapper, but not the trailing one —
+    // Keep the separating <br>s inside the wrapper, but not the trailing one:
     // that break belongs to the paragraph, not to the block.
     if (l.br && index < line.length - 1) span.appendChild(l.br);
   });
@@ -174,7 +174,7 @@ function enhanceInlinePattern(root: ParentNode, regex: RegExp, className: string
 
 /**
  * Takes DOMPurify output, returns DOMPurify output with tabletop blocks wrapped.
- * Falls back to the input untouched if anything goes wrong — a rendering nicety
+ * Falls back to the input untouched if anything goes wrong; a rendering nicety
  * must never be able to blank out a post.
  */
 export function enhanceTabletopHtml(safeHtml: string): string {

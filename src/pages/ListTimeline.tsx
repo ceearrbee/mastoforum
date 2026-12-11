@@ -33,7 +33,7 @@ export default function ListTimeline() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>List</PageHeading>
+        <PageHeading>List</PageHeading>
         <p className={styles.empty}>Sign in to view your lists.</p>
       </div>
     );
@@ -41,7 +41,7 @@ export default function ListTimeline() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>{list?.title ?? 'List'}</PageHeading>
+      <PageHeading>{list?.title ?? 'List'}</PageHeading>
 
       <PaginatedList
         items={posts}

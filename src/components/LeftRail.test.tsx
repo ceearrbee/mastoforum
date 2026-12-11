@@ -16,14 +16,14 @@ vi.mock('../context/AuthContext', () => ({
 function renderRail(seed: (qc: QueryClient) => void = () => {}, path = '/') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   seed(qc);
-  render(
+  const { container } = render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[path]}>
         <LeftRail />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return qc;
+  return { qc, container };
 }
 
 beforeEach(() => {
@@ -47,6 +47,33 @@ describe('LeftRail', () => {
       </QueryClientProvider>,
     );
     expect(screen.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/explore');
+  });
+});
+
+describe('LeftRail unread counts', () => {
+  it.each([
+    ['Messages', 3],
+    ['Notifications', 5],
+  ])('badges the %s link with its unread count', (name, count) => {
+    renderRail((qc) => {
+      qc.setQueryData(['conversationUnreadCount'], 3);
+      qc.setQueryData(['notificationCount'], 5);
+    });
+
+    const link = screen.getByRole('link', { name: `${name}, ${count} unread` });
+    expect(within(link).getByText(String(count))).toBeInTheDocument();
+    expect(link.querySelector('.cds--badge-indicator')).not.toBeNull();
+  });
+
+  it('shows no badges when nothing is unread', () => {
+    const { container } = renderRail((qc) => {
+      qc.setQueryData(['conversationUnreadCount'], 0);
+      qc.setQueryData(['notificationCount'], 0);
+    });
+
+    expect(screen.getByRole('link', { name: 'Messages' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument();
+    expect(container.querySelector('.cds--badge-indicator')).toBeNull();
   });
 });
 

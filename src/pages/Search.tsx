@@ -1,5 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  PageHeader,
+  PageHeaderContent,
   Tab,
   TabList,
   TabPanel,
@@ -72,7 +74,7 @@ export default function Search() {
   if (!credentials) {
     return (
       <div className={styles.page} style={{ textAlign: 'center' }}>
-        <PageHeading className={styles.title}>Search</PageHeading>
+        <PageHeading>Search</PageHeading>
         <p className={styles.empty}>Sign in to search people, posts and tags.</p>
         <SignInButton label="Sign in" kind="primary" size="md" />
       </div>
@@ -81,9 +83,9 @@ export default function Search() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>
-        {q ? <>Results for &ldquo;{q}&rdquo;</> : 'Search'}
-      </h1>
+      <PageHeader>
+        <PageHeaderContent title={q ? `Results for “${q}”` : 'Search'} />
+      </PageHeader>
 
       {!q && (
         <p className={styles.empty}>Type a query in the search box above to begin.</p>

@@ -1,11 +1,11 @@
 .footer {
-  padding: 1rem 1.5rem;
+  padding: var(--cds-spacing-05) var(--cds-spacing-06);
   border-top: 1px solid var(--cds-border-subtle);
   background-color: var(--cds-layer);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: var(--cds-spacing-05);
   flex-wrap: wrap;
   font-size: 0.8125rem;
   color: var(--cds-text-secondary);

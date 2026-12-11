@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import {
   InlineLoading,
   InlineNotification,
-  Modal,
   Select,
   SelectItem,
   TextInput,
 } from '@carbon/react';
+// Not exported from the package index.
+import { SidePanel } from '@carbon/react/es/components/SidePanel/SidePanel';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { mastodon } from 'masto';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +23,7 @@ import CharCounter from './CharCounter';
 import LanguageSelect from './LanguageSelect';
 import ComposerEditor from './ComposerEditor';
 import { qk } from '../hooks/api/queryKeys';
+import { useSidePanelClose } from '../utils/sidePanelStack';
 import styles from './StatusComposerModal.module.css';
 
 type ComposerVisibility = VisibilityType | 'local';
@@ -33,9 +35,13 @@ interface Props {
   open: boolean;
   onClose: () => void;
   mode: ComposerMode;
+  /** Element to hand focus back to when the panel closes. */
+  launcherRef?: RefObject<HTMLElement | null>;
 }
 
-export default function StatusComposerModal({ open, onClose, mode }: Props) {
+export default function StatusComposerModal({ open, onClose, mode, launcherRef }: Props) {
+  const handleRequestClose = useSidePanelClose(open, onClose);
+
   const { client } = useAuth();
   const { settings } = useSettings();
   const queryClient = useQueryClient();
@@ -62,7 +68,9 @@ export default function StatusComposerModal({ open, onClose, mode }: Props) {
   const sourceQuery = useStatusSource(mode.status.id, sessionKey, open);
   const loadingSource = open && sourceSeededFor !== sessionKey;
 
-  // Re-seed during render whenever the open session changes.
+  // Re-seed during render when the session changes. Closing does not reset, so
+  // a draft for the same post survives close and reopen; a new sessionKey
+  // (the post was edited meanwhile) reseeds.
   if (open && seededFor !== sessionKey) {
     setSeededFor(sessionKey);
     setContent('');
@@ -70,9 +78,6 @@ export default function StatusComposerModal({ open, onClose, mode }: Props) {
     setVisibility(mode.status.visibility as ComposerVisibility);
     setLanguageChoice(null);
     setError('');
-  } else if (!open && seededFor !== null) {
-    setSeededFor(null);
-    setSourceSeededFor(null);
   }
 
   // Seed the text once the source fetch settles; a failure falls back to the
@@ -111,79 +116,94 @@ export default function StatusComposerModal({ open, onClose, mode }: Props) {
     },
   });
 
+  // Cancel throws the draft away; Escape and the X keep it for the next open.
+  const discard = () => {
+    setSeededFor(null);
+    setSourceSeededFor(null);
+    onClose();
+  };
 
   const maxChars = getMaxCharacters();
   const counted = tabletop ? estimateResolvedContent(content) : content;
   const remaining = maxChars - (graphemeLength(counted) + graphemeLength(spoilerText));
   const overLimit = remaining < 0;
 
-  return (
-    <Modal
-      open={open}
-      onRequestClose={onClose}
-      onRequestSubmit={() => mutation.mutate()}
-      modalHeading="Edit post"
-      primaryButtonText={mutation.isPending ? 'Saving…' : 'Save changes'}
-      secondaryButtonText="Cancel"
-      primaryButtonDisabled={
-        loadingSource || mutation.isPending || !content.trim() || overLimit
-      }
-      size="md"
-    >
-      {loadingSource ? (
-        <InlineLoading description="Loading post…" />
-      ) : (
-        <div className={styles.body}>
-          <TextInput
-            id="compose-spoiler"
-            labelText="Subject / content warning (optional)"
-            placeholder="e.g. chapter 2, spoilers, language"
-            value={spoilerText}
-            onChange={(e) => setSpoilerText(e.target.value)}
-            disabled={mutation.isPending}
-          />
-          <div className={`${styles.editor} ${styles.editorWrap}`}>
-            <ComposerEditor
-              value={content}
-              onChange={setContent}
-              placeholder="Write your post…"
-              onSetSpoilerText={setSpoilerText}
-            />
-          </div>
-          <div className={styles.counterRow}>
-            <CharCounter remaining={remaining} />
-          </div>
-          <LanguageSelect
-            id="compose-language"
-            value={language}
-            onChange={setLanguageChoice}
-            disabled={mutation.isPending}
-          />
-          <Select
-            id="compose-visibility"
-            labelText="Visibility"
-            value={visibility}
-            onChange={(e) => setVisibility(e.target.value as ComposerVisibility)}
-            disabled
-          >
-            <SelectItem value="public" text="Public" />
-            <SelectItem value="unlisted" text="Unlisted" />
-            <SelectItem value="private" text="Followers only" />
-            <SelectItem value="direct" text="Direct message" />
-            <SelectItem value="local" text="Local only" />
-          </Select>
-          <p className={styles.hint}>Visibility cannot be changed after posting.</p>
-          {error && (
-            <InlineNotification
-              kind="error"
-              title="Save failed"
-              subtitle={error}
-              lowContrast
-              onCloseButtonClick={() => setError('')}
-            />
-          )}
-        </div>
+  const body = loadingSource ? (
+    <InlineLoading description="Loading post…" />
+  ) : (
+    <div className={styles.body}>
+      <TextInput
+        id="compose-spoiler"
+        labelText="Subject / content warning (optional)"
+        placeholder="e.g. chapter 2, spoilers, language"
+        value={spoilerText}
+        onChange={(e) => setSpoilerText(e.target.value)}
+        disabled={mutation.isPending}
+      />
+      <div className={`${styles.editor} ${styles.editorWrap}`}>
+        <ComposerEditor
+          value={content}
+          onChange={setContent}
+          placeholder="Write your post…"
+          onSetSpoilerText={setSpoilerText}
+        />
+      </div>
+      <div className={styles.counterRow}>
+        <CharCounter remaining={remaining} />
+      </div>
+      <LanguageSelect
+        id="compose-language"
+        value={language}
+        onChange={setLanguageChoice}
+        disabled={mutation.isPending}
+      />
+      <Select
+        id="compose-visibility"
+        labelText="Visibility"
+        value={visibility}
+        onChange={(e) => setVisibility(e.target.value as ComposerVisibility)}
+        disabled
+      >
+        <SelectItem value="public" text="Public" />
+        <SelectItem value="unlisted" text="Unlisted" />
+        <SelectItem value="private" text="Followers only" />
+        <SelectItem value="direct" text="Direct message" />
+        <SelectItem value="local" text="Local only" />
+      </Select>
+      <p className={styles.hint}>Visibility cannot be changed after posting.</p>
+      {error && (
+        <InlineNotification
+          kind="error"
+          title="Save failed"
+          subtitle={error}
+          lowContrast
+          onCloseButtonClick={() => setError('')}
+        />
       )}
-    </Modal>
+    </div>
+  );
+
+  return (
+    <SidePanel
+      open={open}
+      onRequestClose={handleRequestClose}
+      title="Edit post"
+      placement="right"
+      size="md"
+      animateTitle={false}
+      // Carbon's prop type has a non-null current (pre-React-19 RefObject); ours allows null.
+      launcherButtonRef={launcherRef as RefObject<HTMLElement>}
+      actions={[
+        { kind: 'secondary', label: 'Cancel', onClick: discard },
+        {
+          kind: 'primary',
+          label: mutation.isPending ? 'Saving…' : 'Save changes',
+          onClick: () => mutation.mutate(),
+          disabled: loadingSource || mutation.isPending || !content.trim() || overLimit,
+        },
+      ]}
+    >
+      {body}
+    </SidePanel>
   );
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button } from '@carbon/react';
+import { Button, ContainedListItem } from '@carbon/react';
 import { useAuth } from '../context/AuthContext';
 import { requireClient } from '../utils/client';
 import { useFollowRequests } from '../hooks/api';
@@ -8,6 +8,7 @@ import AvatarChip from '../components/AvatarChip';
 import EmojiText from '../components/EmojiText';
 import PageHeading from '../components/PageHeading';
 import PaginatedList from '../components/PaginatedList';
+import RowList from '../components/RowList';
 import { errorMessage } from '../utils/apiErrors';
 import { displayNameOf } from '../utils/status';
 import { pushToast } from '../utils/toast';
@@ -47,7 +48,7 @@ export default function FollowRequests() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Follow requests</PageHeading>
+        <PageHeading>Follow requests</PageHeading>
         <p className={styles.empty}>Sign in to manage follow requests.</p>
       </div>
     );
@@ -55,7 +56,7 @@ export default function FollowRequests() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Follow requests</PageHeading>
+      <PageHeading>Follow requests</PageHeading>
 
       <PaginatedList
         items={requests}
@@ -69,39 +70,46 @@ export default function FollowRequests() {
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
       >
-      <ul className={styles.list}>
-        {requests.map((account) => (
-          <li key={account.id} className={styles.item}>
-            <Link to={`/@${encodeURIComponent(account.acct)}`} className={styles.who}>
-              <AvatarChip account={account} size="md" />
-              <span className={styles.names}>
-                <span className={styles.displayName}>
-                  <EmojiText text={displayNameOf(account)} emojis={account.emojis} />
+        <RowList
+          items={requests}
+          renderItem={(account) => (
+            <ContainedListItem
+              key={account.id}
+              action={
+                <div className={styles.actions}>
+                  <Button
+                    kind="primary"
+                    size="sm"
+                    disabled={respond.isPending}
+                    aria-label={`Approve @${account.acct}`}
+                    onClick={() => respond.mutate({ id: account.id, action: 'authorize' })}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    kind="danger--tertiary"
+                    size="sm"
+                    disabled={respond.isPending}
+                    aria-label={`Deny @${account.acct}`}
+                    onClick={() => respond.mutate({ id: account.id, action: 'reject' })}
+                  >
+                    Deny
+                  </Button>
+                </div>
+              }
+            >
+              <Link to={`/@${encodeURIComponent(account.acct)}`} className={styles.who}>
+                <AvatarChip account={account} size="md" />
+                <span className={styles.names}>
+                  <span className={styles.displayName}>
+                    <EmojiText text={displayNameOf(account)} emojis={account.emojis} />
+                  </span>
+                  <span className={styles.handle}>@{account.acct}</span>
                 </span>
-                <span className={styles.handle}>@{account.acct}</span>
-              </span>
-            </Link>
-            <div className={styles.actions}>
-              <Button
-                kind="primary"
-                size="sm"
-                disabled={respond.isPending}
-                onClick={() => respond.mutate({ id: account.id, action: 'authorize' })}
-              >
-                Approve
-              </Button>
-              <Button
-                kind="danger--tertiary"
-                size="sm"
-                disabled={respond.isPending}
-                onClick={() => respond.mutate({ id: account.id, action: 'reject' })}
-              >
-                Deny
-              </Button>
-            </div>
-          </li>
-        ))}
-      </ul>
+              </Link>
+            </ContainedListItem>
+          )}
+        />
       </PaginatedList>
     </div>
   );

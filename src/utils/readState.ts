@@ -100,7 +100,7 @@ export function getThreadSeen(threadId: string): ThreadReadState | undefined {
 
 /**
  * Schedule a {@link markThreadSeen} write after `delay` ms of dwell. Returns a
- * cancel function — call it (e.g. on unmount) to abort the pending write so we
+ * cancel function. Call it (e.g. on unmount) to abort the pending write so we
  * only advance the read marker for threads the user actually lingered on.
  */
 export function markSeenAfter(

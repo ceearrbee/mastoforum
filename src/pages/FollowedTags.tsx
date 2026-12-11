@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button } from '@carbon/react';
+import { Button, ContainedListItem } from '@carbon/react';
 import type { mastodon } from 'masto';
 import { useAuth } from '../context/AuthContext';
 import { useFeaturedTagActions, useFeaturedTags, useFollowedTagsList } from '../hooks/api';
 import PageHeading from '../components/PageHeading';
 import PaginatedList from '../components/PaginatedList';
+import RowList from '../components/RowList';
 import { errorMessage } from '../utils/apiErrors';
 import { requireClient } from '../utils/client';
 import { pushToast } from '../utils/toast';
@@ -41,33 +42,36 @@ function TagRow({ tag, featuredId, pinPending, onPin, onUnpin }: RowProps) {
   });
 
   return (
-    <li className={styles.item}>
+    <ContainedListItem
+      action={
+        <div className={styles.actions}>
+          <Button
+            kind="ghost"
+            size="sm"
+            disabled={pinPending}
+            aria-label={
+              featuredId ? `Unpin #${tag.name} from profile` : `Pin #${tag.name} to profile`
+            }
+            onClick={() => (featuredId ? onUnpin(featuredId) : onPin(tag.name))}
+          >
+            {featuredId ? 'Unpin' : 'Pin'}
+          </Button>
+          <Button
+            kind="tertiary"
+            size="sm"
+            disabled={unfollow.isPending}
+            aria-label={`Unfollow #${tag.name}`}
+            onClick={() => unfollow.mutate()}
+          >
+            Unfollow
+          </Button>
+        </div>
+      }
+    >
       <Link to={`/board/${encodeURIComponent(tag.name)}`} className={styles.name}>
         #{tag.name}
       </Link>
-      <div className={styles.actions}>
-        <Button
-          kind="ghost"
-          size="sm"
-          disabled={pinPending}
-          aria-label={
-            featuredId ? `Unpin #${tag.name} from profile` : `Pin #${tag.name} to profile`
-          }
-          onClick={() => (featuredId ? onUnpin(featuredId) : onPin(tag.name))}
-        >
-          {featuredId ? 'Unpin' : 'Pin'}
-        </Button>
-        <Button
-          kind="tertiary"
-          size="sm"
-          disabled={unfollow.isPending}
-          aria-label={`Unfollow #${tag.name}`}
-          onClick={() => unfollow.mutate()}
-        >
-          Unfollow
-        </Button>
-      </div>
-    </li>
+    </ContainedListItem>
   );
 }
 
@@ -92,7 +96,7 @@ export default function FollowedTags() {
   if (!credentials) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Followed tags</PageHeading>
+        <PageHeading>Followed tags</PageHeading>
         <p className={styles.empty}>Sign in to manage followed tags.</p>
       </div>
     );
@@ -100,7 +104,7 @@ export default function FollowedTags() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Followed tags</PageHeading>
+      <PageHeading>Followed tags</PageHeading>
       <p className={styles.hint}>Pinned tags are listed on your profile.</p>
 
       <PaginatedList
@@ -115,8 +119,9 @@ export default function FollowedTags() {
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
       >
-        <ul className={styles.list}>
-          {items.map((tag) => (
+        <RowList
+          items={items}
+          renderItem={(tag) => (
             <TagRow
               key={tag.name}
               tag={tag}
@@ -125,8 +130,8 @@ export default function FollowedTags() {
               onPin={(name) => pin.mutate(name)}
               onUnpin={(id) => unpin.mutate(id)}
             />
-          ))}
-        </ul>
+          )}
+        />
       </PaginatedList>
     </div>
   );

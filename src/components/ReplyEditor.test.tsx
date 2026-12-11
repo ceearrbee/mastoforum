@@ -241,7 +241,13 @@ describe('ReplyEditor post params', () => {
 
 describe('ReplyEditor language', () => {
   afterEach(() => vi.restoreAllMocks());
-  const languageSelect = () => screen.getByLabelText('Language') as HTMLSelectElement;
+  const languageInput = () => screen.getByRole('combobox', { name: 'Language' });
+
+  /** Picks a language through the ComboBox's typeahead. */
+  const pickLanguage = async (name: string) => {
+    fireEvent.change(languageInput(), { target: { value: name } });
+    fireEvent.click(await screen.findByRole('option', { name }));
+  };
   const post = async () => {
     fireEvent.change(screen.getByLabelText('editor'), { target: { value: 'hola' } });
     fireEvent.click(screen.getByRole('button', { name: 'Post reply' }));
@@ -252,7 +258,7 @@ describe('ReplyEditor language', () => {
   it("starts from the server's posting language and sends it", async () => {
     api.prefsFetch.mockResolvedValue({ 'posting:default:language': 'fr' });
     render(replyEditor({}));
-    await waitFor(() => expect(languageSelect().value).toBe('fr'));
+    await waitFor(() => expect(languageInput()).toHaveValue('French'));
     expect(await post()).toMatchObject({ language: 'fr' });
   });
 
@@ -260,22 +266,23 @@ describe('ReplyEditor language', () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-AT', 'en']);
     api.prefsFetch.mockResolvedValue({ 'posting:default:language': null });
     render(replyEditor({}));
-    expect(languageSelect().value).toBe('de');
+    await waitFor(() => expect(languageInput()).toHaveValue('German'));
     expect(await post()).toMatchObject({ language: 'de' });
   });
 
   it('sends the language the author picks, even when the preference loads afterwards', async () => {
     api.prefsFetch.mockResolvedValue({ 'posting:default:language': 'fr' });
     render(replyEditor({}));
-    fireEvent.change(languageSelect(), { target: { value: 'es' } });
-    await waitFor(() => expect(api.prefsFetch).toHaveBeenCalled());
-    expect(languageSelect().value).toBe('es');
+    // The preference lands first; the author's later pick must win over it.
+    await waitFor(() => expect(languageInput()).toHaveValue('French'));
+    await pickLanguage('Spanish');
+    await waitFor(() => expect(languageInput()).toHaveValue('Spanish'));
     expect(await post()).toMatchObject({ language: 'es' });
   });
 
   it('leaves language out on Auto-detect', async () => {
     render(replyEditor({}));
-    fireEvent.change(languageSelect(), { target: { value: '' } });
+    await pickLanguage('Auto-detect');
     expect(await post()).not.toHaveProperty('language');
   });
 });

@@ -98,7 +98,7 @@ export default function Feed() {
   if (!credentials && !isGuest) {
     return (
       <div className={styles.page}>
-        <PageHeading className={styles.heading}>Feed</PageHeading>
+        <PageHeading>Feed</PageHeading>
         <p className={styles.empty}>Sign in to view your feed.</p>
       </div>
     );
@@ -106,7 +106,7 @@ export default function Feed() {
 
   return (
     <div className={styles.page}>
-      <PageHeading className={styles.heading}>Feed</PageHeading>
+      <PageHeading>Feed</PageHeading>
 
       <div className={styles.toolbar}>
         <PillGroup

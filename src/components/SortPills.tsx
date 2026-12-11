@@ -9,7 +9,7 @@ interface PillGroupProps<T extends string> {
   label: string;
 }
 
-/** Generic segmented pill group — used for both sort and feed-source choices. */
+/** Generic segmented pill group, used for both sort and feed-source choices. */
 export function PillGroup<T extends string>({
   options,
   value,

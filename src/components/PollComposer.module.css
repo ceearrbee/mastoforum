@@ -1,8 +1,8 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem;
+  gap: var(--cds-spacing-04);
+  padding: var(--cds-spacing-04);
   border: 1px solid var(--cds-border-subtle, #e0e0e0);
   border-radius: 4px;
   background: var(--cds-layer, transparent);
@@ -21,7 +21,7 @@
 .options {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -30,7 +30,7 @@
 .option {
   display: flex;
   align-items: flex-end;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
 }
 
 .option > :first-child {
@@ -40,7 +40,7 @@
 .toggles {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: var(--cds-spacing-06);
 }
 
 .hint {

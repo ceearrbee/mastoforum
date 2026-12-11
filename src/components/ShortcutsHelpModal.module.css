@@ -2,13 +2,13 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .row {
   display: flex;
   align-items: baseline;
-  gap: 1rem;
+  gap: var(--cds-spacing-05);
 }
 
 .key {
@@ -19,7 +19,7 @@
 .key kbd {
   display: inline-block;
   min-width: 1.5rem;
-  padding: 0.125rem 0.5rem;
+  padding: var(--cds-spacing-01) var(--cds-spacing-03);
   text-align: center;
   font-family: var(--cds-code-02-font-family, monospace);
   font-size: 0.875rem;

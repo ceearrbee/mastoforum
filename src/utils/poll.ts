@@ -15,7 +15,7 @@ export function canRemoveOption(options: string[]): boolean {
   return options.length > MIN_POLL_OPTIONS;
 }
 
-/** Trim and drop blank entries — the shape sent to the API. */
+/** Trim and drop blank entries: the shape sent to the API. */
 export function cleanPollOptions(options: string[]): string[] {
   return options.map((o) => o.trim()).filter((o) => o.length > 0);
 }

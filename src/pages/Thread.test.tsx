@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -6,6 +6,7 @@ import type { mastodon } from 'masto';
 import Thread from './Thread';
 import { SettingsProvider } from '../context/SettingsContext';
 import { getWatchedThreads } from '../utils/watchedThreads';
+import { stubReducedMotion } from '../test/sidePanel';
 
 const credentials = { url: 'https://home.example', token: 't' };
 
@@ -40,8 +41,11 @@ const descendants = [
   st('C2', 'M', '2025-01-03T00:00:00Z'),
 ];
 
+// Posts are authored by account 'a1'; setting this to 'a1' makes them the viewer's own.
+const viewer = vi.hoisted(() => ({ id: 'me' }));
+
 vi.mock('../hooks/api', () => ({
-  useCurrentUser: () => ({ data: { id: 'me' } }),
+  useCurrentUser: () => ({ data: { id: viewer.id } }),
   useThread: () => ({
     threadData: { ancestors: [], mainPost, descendants },
     isLoading: false,
@@ -271,5 +275,29 @@ describe('Thread watch toggle', () => {
     );
     renderThread();
     expect(screen.getByRole('button', { name: /^watch$/i })).toBeEnabled();
+  });
+});
+
+describe('Thread edit panel launcher', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    viewer.id = 'a1';
+    // The SidePanel gates its focus handling on an animation that jsdom never finishes.
+    stubReducedMotion();
+  });
+  afterEach(() => {
+    viewer.id = 'me';
+  });
+
+  it('returns focus to the edited post when the edit panel closes', async () => {
+    const { container } = renderThread('tree');
+    const post = container.querySelector('#post-C1') as HTMLElement;
+    fireEvent.click(within(post).getByRole('button', { name: 'Post actions' }));
+    fireEvent.click(await screen.findByText('Edit', { selector: '[role="menuitem"] *' }));
+    await waitFor(() => expect(document.body.querySelector('.cds--side-panel--open')).not.toBeNull());
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(document.body.querySelector('.cds--side-panel--open')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(post));
   });
 });

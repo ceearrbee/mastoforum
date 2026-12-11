@@ -145,7 +145,7 @@ export function base64Url(buf: ArrayBuffer | Uint8Array): string {
 
 /**
  * Build the PKCE challenge for the authorize request. Mastodon requires the
- * `S256` method, so we always hash the verifier — via `crypto.subtle` in a
+ * `S256` method, so we always hash the verifier, via `crypto.subtle` in a
  * secure context, or the JS SHA-256 fallback over plain HTTP where subtle
  * crypto is unavailable. `crypto.getRandomValues` works in either context.
  */
@@ -265,10 +265,10 @@ export async function handleMastodonCallback(code: string, returnedState: string
   const clientSecret = sessionStorage.getItem(STORAGE_KEYS.pendingClientSecretKey) ?? undefined;
 
   if (!expectedState || !returnedState || expectedState !== returnedState) {
-    throw new Error('OAuth state mismatch — aborting to prevent CSRF.');
+    throw new Error('OAuth state mismatch; aborting to prevent CSRF.');
   }
   if (!url || !clientId || !codeVerifier) {
-    throw new Error('Missing PKCE state — restart the login flow.');
+    throw new Error('Missing PKCE state. Restart the login flow.');
   }
 
   // Mastodon registers a confidential client, so the token exchange needs the
@@ -343,7 +343,7 @@ export async function logoutMastodon(): Promise<MastodonCredentials | null> {
         }),
       });
     } catch {
-      // Revoke is best-effort — proceed with local cleanup regardless.
+      // Revoke is best-effort; proceed with local cleanup regardless.
     }
   }
 

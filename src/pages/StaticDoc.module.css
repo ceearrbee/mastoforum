@@ -1,25 +1,27 @@
 .doc {
   max-width: 720px;
-  margin: 2rem auto;
-  padding: 0 1rem 4rem;
+  margin: var(--cds-spacing-07) auto;
+  padding: 0 var(--cds-spacing-05) var(--cds-spacing-10);
   line-height: 1.6;
 }
 
 .doc h1 {
-  font-size: 1.75rem;
-  font-weight: 500;
-  margin: 0 0 0.5rem 0;
+  /* Same scale as PageHeading (Carbon productive-heading-04). */
+  font-size: var(--cds-productive-heading-04-font-size, 1.75rem);
+  font-weight: var(--cds-productive-heading-04-font-weight, 400);
+  line-height: var(--cds-productive-heading-04-line-height, 1.28572);
+  margin: 0 0 var(--cds-spacing-03) 0;
 }
 
 .doc h2 {
   font-size: 1.125rem;
   font-weight: 600;
-  margin: 2rem 0 0.5rem;
+  margin: var(--cds-spacing-07) 0 var(--cds-spacing-03);
 }
 
 .doc p,
 .doc ul {
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--cds-spacing-05) 0;
 }
 
 .doc ul {
@@ -28,7 +30,7 @@
 
 .doc code {
   font-size: 0.875em;
-  padding: 0.125rem 0.25rem;
+  padding: var(--cds-spacing-01) var(--cds-spacing-02);
   background-color: var(--cds-layer);
   border-radius: 3px;
 }
@@ -36,5 +38,5 @@
 .updated {
   color: var(--cds-text-secondary);
   font-size: 0.875rem;
-  margin-bottom: 2rem;
+  margin-bottom: var(--cds-spacing-07);
 }

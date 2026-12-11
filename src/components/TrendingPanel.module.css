@@ -22,7 +22,7 @@
 .group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .subheading {
@@ -45,7 +45,7 @@
 
 .links {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .more {

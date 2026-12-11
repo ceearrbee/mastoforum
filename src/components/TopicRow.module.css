@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.875rem;
-  padding: 0.875rem 1rem;
+  padding: 0.875rem var(--cds-spacing-05);
   border: 1px solid var(--cds-border-subtle);
   border-radius: 4px;
   background-color: var(--cds-layer);
@@ -39,17 +39,17 @@
 }
 
 .boostedBy {
-  margin: 0 0 0.25rem 0;
+  margin: 0 0 var(--cds-spacing-02) 0;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
   font-size: 0.6875rem;
   font-weight: 600;
   color: var(--cds-text-secondary);
 }
 
 .title {
-  margin: 0 0 0.25rem 0;
+  margin: 0 0 var(--cds-spacing-02) 0;
   font-size: 1rem;
   font-weight: 600;
   color: var(--cds-link-primary);
@@ -99,10 +99,10 @@
   /* Sit above the title link's overlay so tag chips stay independently clickable. */
   position: relative;
   z-index: 1;
-  margin-top: 0.5rem;
+  margin-top: var(--cds-spacing-03);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--cds-spacing-02);
 }
 
 .replies {
@@ -127,11 +127,11 @@
 }
 
 .newTopic {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--cds-spacing-02);
 }
 
 .replies .newBadge {
-  margin: 0.25rem 0 0;
+  margin: var(--cds-spacing-02) 0 0;
 }
 
 /* Lifted above the title link's overlay so its tooltip shows on hover. */
@@ -172,10 +172,10 @@
 .expandedContent {
   position: relative;
   z-index: 1;
-  margin-top: 0.5rem;
+  margin-top: var(--cds-spacing-03);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
 }
 
 .expandedBody {
@@ -215,8 +215,8 @@
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  gap: var(--cds-spacing-02);
+  padding: var(--cds-spacing-02) var(--cds-spacing-03);
   margin-left: -0.5rem;
   border: none;
   border-radius: 4px;
@@ -266,6 +266,6 @@
 .bodyActions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--cds-spacing-03);
   flex-wrap: wrap;
 }

@@ -18,7 +18,7 @@ export default function GuestHome() {
   return (
     <AsideLayout aside={<TrendingPanel parts={['tags']} />} label="Trending tags">
       <div className={styles.page}>
-        <PageHeading className={styles.pageTitle}>
+        <PageHeading>
           {guestInstance ? hostOf(guestInstance) : 'Home'}
         </PageHeading>
 

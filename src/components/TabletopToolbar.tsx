@@ -47,7 +47,7 @@ interface Props {
 
 /**
  * Inserts the plain-text tabletop conventions at the cursor. Everything it
- * writes is ordinary text that reads correctly in any client — the styling
+ * writes is ordinary text that reads correctly in any client; the styling
  * MastoForum adds on render is a bonus, never the meaning.
  */
 export default function TabletopToolbar({
@@ -124,7 +124,7 @@ export default function TabletopToolbar({
         <PillGroup options={MODES} value={mode} onChange={onModeChange} label="Composer mode" />
         <span className={styles.modeHint}>
           {mode === 'prose'
-            ? 'Clean writing surface — no mechanics.'
+            ? 'Clean writing surface, no mechanics.'
             : 'Dice, speech and sheets, inserted as plain text.'}
         </span>
       </div>

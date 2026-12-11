@@ -12,7 +12,7 @@
   grid-template-columns: 0.5rem minmax(8rem, 14rem) minmax(0, 1fr);
   align-items: center;
   gap: 0.875rem;
-  padding: 0.75rem 1rem;
+  padding: var(--cds-spacing-04) var(--cds-spacing-05);
 }
 
 .row + .row {
@@ -35,7 +35,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 0.125rem;
+  gap: var(--cds-spacing-01);
 }
 
 .boardName {
@@ -67,8 +67,8 @@
 .more {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: var(--cds-spacing-03);
+  margin-top: var(--cds-spacing-04);
 }
 
 @media (max-width: 40rem) {

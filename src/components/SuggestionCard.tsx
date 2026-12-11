@@ -3,6 +3,7 @@ import { IconButton } from '@carbon/react';
 import { Close } from '@carbon/icons-react';
 import type { mastodon } from 'masto';
 import AvatarChip from './AvatarChip';
+import TruncatedText from './TruncatedText';
 import EmojiText from './EmojiText';
 import AccountActionMenu from './AccountActionMenu';
 import { previewHtml, ACCOUNT_BIO_PREVIEW_CHARS } from '../utils/status';
@@ -34,10 +35,12 @@ export default function SuggestionCard({ suggestion, onDismiss }: Props) {
       <Link to={`/@${encodeURIComponent(account.acct)}`} className={styles.head}>
         <AvatarChip account={account} size="lg" />
         <span className={styles.names}>
-          <span className={styles.name}>
+          <TruncatedText className={styles.name} title={name}>
             <EmojiText text={name} emojis={account.emojis} />
-          </span>
-          <span className={styles.acct}>@{account.acct}</span>
+          </TruncatedText>
+          <TruncatedText className={styles.acct} title={`@${account.acct}`}>
+            @{account.acct}
+          </TruncatedText>
         </span>
       </Link>
 

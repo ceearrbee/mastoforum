@@ -77,7 +77,7 @@ export const ASIDE_BREAKPOINT = 1400;
 /**
  * Broad, evergreen hashtags offered as starter "boards" on the first-run
  * screen. Instance-agnostic (no reliance on a trends API), so they work
- * everywhere — including servers that don't expose trending.
+ * everywhere, including servers that don't expose trending.
  */
 export const STARTER_TAGS = [
   'introductions',

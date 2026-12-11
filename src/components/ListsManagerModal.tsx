@@ -51,7 +51,7 @@ export default function ListsManagerModal({ open, onClose }: Props) {
   });
 
   // Portal to <body>: this modal is opened from inside the left rail, which is
-  // a `transform`/`overflow` container — without a portal, Carbon's modal
+  // a `transform`/`overflow` container; without a portal, Carbon's modal
   // (which renders inline) gets trapped and clipped inside the rail.
   return createPortal(
     <Modal
